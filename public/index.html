@@ -3,11 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LyricAlign · Live 演唱会歌词精准对齐</title>
-<meta name="description" content="把 Live 演唱会的歌词时间轴，按这一版录音一句一句重算。本地解码不花钱，只把有人声的片段送云端听一遍。">
-<meta property="og:title" content="LyricAlign · Live 演唱会歌词精准对齐">
-<meta property="og:description" content="前奏变长、少唱一段、临时改词——录音室的时间轴在这里一律不认。">
+<title>歌词对齐工具 · 自动生成 LRC 时间轴 | LyricAlign</title>
+<meta name="description" content="歌词和录音对不上？LyricAlign 按这一版音频的实际演唱重新对齐，逐句生成 LRC 时间轴。原生支持 DSF/DSD、FLAC、WAV、MP3 等九种格式，Live 演唱会、重制版、翻录整轨都能用。本地解码，只有人声片段会送出。">
+<meta name="keywords" content="歌词对齐,歌词时间轴,自动生成 LRC,LRC 制作,演唱会歌词,DSD 歌词,DSF 转 LRC,逐句歌词,音频歌词同步,歌词校准,lyrics aligner,LRC generator">
+<link rel="canonical" href="https://lyricalign-site.boheng-hm.workers.dev/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#ffffff">
+
+<meta property="og:site_name" content="LyricAlign">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://lyricalign-site.boheng-hm.workers.dev/">
+<meta property="og:title" content="歌词对齐工具 · 自动生成 LRC 时间轴 | LyricAlign">
+<meta property="og:description" content="按这一版录音的实际演唱重新对齐歌词，逐句生成 LRC。原生存取 DSF/DSD，九种格式实测通过，本地解码不外传。">
+<meta property="og:image" content="https://lyricalign-site.boheng-hm.workers.dev/assets/shot-main.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="820">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="歌词对齐工具 · 自动生成 LRC 时间轴 | LyricAlign">
+<meta name="twitter:description" content="Live 演唱会、重制版、翻录整轨——按这段音频重新对齐歌词，逐句生成 LRC。">
+<meta name="twitter:image" content="https://lyricalign-site.boheng-hm.workers.dev/assets/shot-main.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LyricAlign",
+  "alternateName": "歌词精准对齐",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Lyrics alignment / LRC maker",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "0.2.3",
+  "inLanguage": ["zh-CN", "en"],
+  "description": "按音频实际演唱重新对齐歌词并生成逐句 LRC 时间轴。原生解码 DSF/DSD，支持 FLAC、WAV、MP3 等九种格式，Live 演唱会与重制版同样适用。",
+  "featureList": [
+    "按这一版录音重算时间轴，不套用录音室 LRC",
+    "原生解码 DSF/DSD128，不经有损中间格式",
+    "逐句 LRC 与逐词增强格式导出",
+    "本地解码与人声检测，只有人声片段上云",
+    "九种音频格式实测通过"
+  ],
+  "url": "https://lyricalign-site.boheng-hm.workers.dev/",
+  "downloadUrl": "https://lyricalign-site.boheng-hm.workers.dev/dl/LyricAlign-Setup-0.2.3.exe",
+  "installUrl": "https://lyricalign-site.boheng-hm.workers.dev/download.html",
+  "softwareHelp": "https://lyricalign-site.boheng-hm.workers.dev/docs.html",
+  "screenshot": "https://lyricalign-site.boheng-hm.workers.dev/assets/shot-main.png",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+  "fileSize": "27.4MB",
+  "processorRequirements": "x64 CPU, no GPU required",
+  "memoryRequirements": "4GB"
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "为什么网上下载的 LRC 和现场版对不上？",
+      "acceptedAnswer": { "@type": "Answer", "text": "因为那份时间轴属于录音室版本。现场版前奏更长、会少唱整段、也会临时改词，只要结构变了一处，后面每一句都会偏。LyricAlign 不套用旧时间轴，而是听这一版实际唱了什么，再逐句重算。" } },
+    { "@type": "Question", "name": "支持 DSD / DSF 吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "支持，而且是原生解码。DSF 的 1-bit 码流先降到密度域，再经 1535 阶 FIR 低通到 88.2 kHz PCM，不经过 mp3 之类有损中间格式。DFF（DSDIFF）暂不支持，需要先转成 DSF。" } },
+    { "@type": "Question", "name": "需要显卡吗？会把整首歌上传吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "不需要显卡，全部本地处理走 CPU。整轨不会上传：程序先在本地判断哪里有人声，只有判定为演唱的片段才送去听一遍。" } },
+    { "@type": "Question", "name": "一首歌要花多少钱？",
+      "acceptedAnswer": { "@type": "Answer", "text": "按人声片段计费。391 秒的一首约 0.05 美元，主要成本是模型返回的文本，不是音频。程序会在调用前显示预估，命中缓存的片段不重复计费。" } },
+    { "@type": "Question", "name": "能处理哪些音频格式？",
+      "acceptedAnswer": { "@type": "Answer", "text": "DSF、FLAC、WAV、AIFF、WV、MP3、M4A/AAC、OGG、OPUS 九种都实测跑过完整流程，同一条流水线，不需要先转格式。" } }
+  ]
+}
+</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -17,8 +84,7 @@
   <div class="wrap top-inner">
     <a class="brand" href="/">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="2" y="4" width="20" height="16" rx="4" stroke="#4f9cf9" stroke-width="1.6"/>
-        <path d="M7 10v4M10.5 7.5v9M14 9v6M17.5 11v2" stroke="#4f9cf9" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M4 10v4M8.5 6.5v11M13 3.5v17M17.5 8v8M21 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
       LyricAlign
     </a>
@@ -27,7 +93,6 @@
       <a href="#how"><span class="zh">怎么做的</span><span class="en">How it works</span></a>
       <a href="#formats"><span class="zh">格式</span><span class="en">Formats</span></a>
       <a href="#numbers"><span class="zh">实测</span><span class="en">Numbers</span></a>
-      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
       <a href="feedback"><span class="zh">反馈</span><span class="en">Feedback</span></a>
       <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
     </nav>
@@ -45,17 +110,16 @@
   <div class="wrap hero-grid">
     <div>
       <span class="eyebrow">
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#34d399"/></svg>
         <span class="zh">Windows · 原生解 DSD · 一首约 $0.05</span>
         <span class="en">Windows · Native DSD · ~$0.05 a song</span>
       </span>
       <h1>
-        <span class="zh">手头任何一版录音，<br>都能配一份<span class="hl">对得上的歌词</span></span>
-        <span class="en">Any recording you have —<br>with <span class="hl">lyrics that actually line up</span></span>
+        <span class="zh">歌词对不上，<br>重新对齐一次。</span>
+        <span class="en">Lyrics out of sync?<br>Re-time them properly.</span>
       </h1>
       <p class="lede">
-        <span class="zh">不只是演唱会。重制版、现场版、翻录的整轨、跟原版不一样的电台剪辑——只要音频和歌词对不上，它都能重新配准。三种格式通吃：<b>下载歌词</b>、<b>校对实际唱词</b>、<b>重算时间轴</b>，你只用在需要的那一步。</span>
-        <span class="en">Not just live shows. Remasters, radio edits, full-disc rips, that copy from an old hard drive — if the audio and the lyrics disagree, it fixes the pairing. Three separate jobs: <b>download lyrics</b>, <b>proofread what is actually sung</b>, <b>re-time every line</b>. Use only the one you need.</span>
+        <span class="zh">Live 演唱会、重制版、翻录整轨——只要音频和歌词对不上，它就能按这一版的<strong>实际演唱</strong>重新配准，生成<strong>逐句 LRC 时间轴</strong>。原生解码 DSF/DSD，九种格式免转码；本地处理，不把整轨上传。</span>
+        <span class="en">Live shows, remasters, full-disc rips — if the audio and the lyrics disagree, it re-aligns them against <strong>what is actually sung</strong> and writes a <strong>line-by-line LRC</strong>. Native DSF/DSD decoding, nine formats without transcoding, all local until the singing starts.</span>
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="download.html">

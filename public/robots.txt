@@ -1,2 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /ticket.html
+
+Sitemap: https://lyricalign-site.boheng-hm.workers.dev/sitemap.xml
