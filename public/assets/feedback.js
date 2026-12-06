@@ -208,7 +208,7 @@
       var id = input.value.trim().toUpperCase();
       hideMsg("qmsg");
       document.getElementById("qresult").innerHTML = "";
-      if (!/^LA-\d{6}-[A-Z0-9]{4}$/.test(id)) return showMsg("qmsg", "工单号格式是 LA-261206-K7M2 这样", "err");
+      if (!/^LA-\d{6}-[A-Z0-9]{4,8}$/.test(id)) return showMsg("qmsg", "工单号格式是 LA-261206-K7M2 这样", "err");
       btn.disabled = true;
       fetch("/api/ticket/" + encodeURIComponent(id))
         .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })

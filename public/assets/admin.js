@@ -184,6 +184,35 @@
     }).catch(function (e) { if (e.message !== "需要登录") alert(e.message); });
   }
 
+  /* ---------- 邮件诊断 ---------- */
+  function mailDiag(send) {
+    var out = document.getElementById("mailOut");
+    var hint = document.getElementById("mailHint");
+    out.style.display = "block";
+    out.textContent = send ? "正在发测试邮件…" : "正在检查…";
+    hint.textContent = "";
+    api("/admin/api/mail/diag" + (send ? "?send=1" : "")).then(function (j) {
+      var lines = [];
+      lines.push("TICKET_EMAIL : " + (j.ticket_email || "（未设置）"));
+      lines.push("RESEND_API_KEY: " + (j.resend_key || "（未设置）"));
+      lines.push("MAIL_FROM    : " + j.mail_from);
+      lines.push("send_email   : " + (j.binding ? "已绑定" : "未绑定"));
+      if (j.result) {
+        lines.push("");
+        lines.push("测试结果: " + (j.result.ok ? "成功" : "失败 · " + j.result.reason));
+        if (j.result.detail) lines.push("详情: " + j.result.detail);
+        if (j.result.hint) lines.push("提示: " + j.result.hint);
+      }
+      out.textContent = lines.join("\n");
+      if (j.result && j.result.ok) hint.textContent = "✅ 已发出，去邮箱看看（含垃圾箱）";
+      else if (j.result) hint.textContent = "❌ 没发出去，看下面的原因";
+    }).catch(function (e) { out.textContent = "请求失败：" + e.message; });
+  }
+  var bCheck = document.getElementById("mailCheck");
+  var bSend = document.getElementById("mailSend");
+  if (bCheck) bCheck.onclick = function () { mailDiag(false); };
+  if (bSend) bSend.onclick = function () { mailDiag(true); };
+
   /* ---------- 统计 ---------- */
   function loadStats() {
     api("/admin/api/stats?days=14").then(function (j) {

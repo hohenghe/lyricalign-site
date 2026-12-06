@@ -60,7 +60,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     setLang((navigator.language || "zh").toLowerCase().indexOf("zh") === 0 ? "zh" : "en");
     var id = (new URLSearchParams(location.search).get("id") || "").trim().toUpperCase();
-    if (!/^LA-\d{6}-[A-Z0-9]{4}$/.test(id)) { msg("工单号格式不对"); return; }
+    if (!/^LA-\d{6}-[A-Z0-9]{4,8}$/.test(id)) { msg("工单号格式不对"); return; }
     fetch("/api/ticket/" + encodeURIComponent(id))
       .then(function (r) { return r.json(); })
       .then(function (j) {

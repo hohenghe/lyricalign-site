@@ -140,14 +140,13 @@ export async function createTicket(env, request) {
     )
     .run();
 
-  await notify(env, { id, kind, subject, body, contact, appVersion: fields.app_version, platform: fields.platform, attachments: saved });
+  const mail = await notify(env, { id, kind, subject, body, contact, appVersion: fields.app_version, platform: fields.platform, attachments: saved });
 
-  return { status: 201, body: { ok: true, id } };
+  return { status: 201, body: { ok: true, id }, mail };
 }
 
-/** 发邮件到站长邮箱。没配 EMAIL binding 就静默跳过，绝不影响建单。 */
+/** 发邮件到站长邮箱。没配就返回原因，绝不抛错影响建单。 */
 async function notify(env, t) {
-  if (!env.TICKET_EMAIL) return;
   const lines = [
     `工单号：${t.id}`,
     `类型：${KIND_ZH[t.kind] || t.kind}`,

@@ -6,7 +6,7 @@
 <title>后台 · LyricAlign</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <style>
   body { min-height: 100vh; }
   .adm { max-width: 1180px; margin: 0 auto; padding: 26px 24px 70px; }
@@ -90,6 +90,15 @@
 
     <section id="view-stats" style="display:none">
       <div class="stat-grid" id="statsCards"></div>
+      <div class="glass" style="padding:20px 22px;margin-bottom:18px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <h3 style="font-size:14px;margin:0">邮件通知</h3>
+          <button class="btn btn-sm" id="mailCheck" type="button">检查配置</button>
+          <button class="btn btn-sm btn-primary" id="mailSend" type="button">发一封测试邮件</button>
+          <span class="muted" id="mailHint" style="font-size:12.5px"></span>
+        </div>
+        <pre id="mailOut" style="display:none;margin:12px 0 0;font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:var(--dim)"></pre>
+      </div>
       <div class="glass" style="padding:22px" class="chart-wrap">
         <h3 style="font-size:14px;margin:0 0 8px">最近 14 天</h3>
         <div class="chart" id="chart"></div>
@@ -103,6 +112,6 @@
   </div>
 </div>
 
-<script src="assets/admin.js?v=4" defer></script>
+<script src="assets/admin.js?v=9" defer></script>
 </body>
 </html>

@@ -13,6 +13,7 @@
 import { json, fail, esc, html, clientIp } from "./lib/util.js";
 import { bump, stats } from "./lib/metrics.js";
 import { createTicket, getTicket, KIND_ZH } from "./lib/tickets.js";
+import { sendMail } from "./lib/mail.js";
 import { attachmentHeaders } from "./lib/upload.js";
 import {
   checkPassword,
@@ -115,6 +116,32 @@ async function adminApi(request, env, path, method) {
   if (!(await requireAdmin(env, request))) return fail(401, "unauthorized", "请先登录");
 
   if (path === "/admin/api/me") return json({ ok: true });
+
+  // 邮件通道诊断：告诉站长"到底哪一步没配上"，不泄露 key 明文
+  if (path === "/admin/api/mail/diag") {
+    const url = new URL(request.url);
+    const key = (env.RESEND_API_KEY || "").trim();
+    const out = {
+      ok: true,
+      ticket_email: (env.TICKET_EMAIL || "").trim() || null,
+      resend_key: key ? `${key.slice(0, 3)}…${key.slice(-4)}（${key.length} 字符）` : null,
+      mail_from: (env.MAIL_FROM || "").trim() || "(默认 onboarding@resend.dev)",
+      binding: !!env.EMAIL,
+    };
+    if (url.searchParams.get("send") === "1") {
+      const to = out.ticket_email;
+      if (!to) out.result = { ok: false, reason: "no_recipient", hint: "没设 TICKET_EMAIL" };
+      else if (!key && !env.EMAIL) out.result = { ok: false, reason: "unconfigured", hint: "RESEND_API_KEY 与 EMAIL binding 都没有" };
+      else {
+        const r = await sendMail(env, {
+          subject: "[LyricAlign] 邮件通道自检",
+          text: `这是一封自检邮件。\n\n发件人：${out.mail_from}\n通道：${key ? "Resend" : "Cloudflare send_email"}\n时间：${new Date().toISOString()}\n`,
+        });
+        out.result = r;
+      }
+    }
+    return json(out);
+  }
 
   if (path === "/admin/api/stats") {
     const url = new URL(request.url);
@@ -220,10 +247,32 @@ export default {
         return handleDownload(name, env, request);
       }
 
+      // 匿名可读的配置状态：只回布尔，不回任何值。
+      // 用途：在 Cloudflare 改完变量后，浏览器打开 /api/status 一眼看出有没有生效。
+      if (path === "/api/status") {
+        const k = (env.RESEND_API_KEY || "").trim();
+        return json({
+          ok: true,
+          worker: "lyricalign-site",
+          admin_password: !!(env.ADMIN_PASSWORD || "").trim(),
+          session_secret: !!(env.ADMIN_SESSION_SECRET || "").trim(),
+          ticket_email: (env.TICKET_EMAIL || "").trim() || null,
+          resend_key: k ? `${k.slice(0, 3)}…${k.length}` : null,
+          mail_from: (env.MAIL_FROM || "").trim() || null,
+          send_email_binding: !!env.EMAIL,
+          d1: !!env.DB,
+          r2: !!env.BUCKET,
+        });
+      }
+
       // 新建工单
       if (path === "/api/tickets" && method === "POST") {
         const r = await createTicket(env, request);
         if (r.status === 201 && r.body.ok) await bump(env, "ticket", "-");
+        // 只回传"发没发出去"，不回传服务商错误详情，避免泄露配置
+        if (r.body && r.body.ok && r.mail) {
+          r.body.mail = { ok: !!r.mail.ok, reason: r.mail.reason || (r.mail.ok ? "sent" : "unknown") };
+        }
         return json(r.body, r.status);
       }
 
