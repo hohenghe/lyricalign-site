@@ -13,6 +13,10 @@ import uuid
 
 BASE = os.environ.get("BASE", "http://127.0.0.1:8787")
 
+# Cloudflare 会拒掉空/默认真空 UA（python-urllib 默认 UA 直接 403，回 body
+# `error code: 1010`）。应用内反馈也必须带一个自己的 UA。
+UA = os.environ.get("UA", "LyricAlign/0.2.2")
+
 
 def post(subject: str, body: str, kind: str = "bug", files=None):
     boundary = "----la" + uuid.uuid4().hex
@@ -50,7 +54,7 @@ def post(subject: str, body: str, kind: str = "bug", files=None):
     req = urllib.request.Request(
         BASE + "/api/tickets",
         data=data,
-        headers={"content-type": f"multipart/form-data; boundary={boundary}"},
+        headers={"content-type": f"multipart/form-data; boundary={boundary}", "user-agent": UA},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=30) as r:
