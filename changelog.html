@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新日志 · LyricAlign</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="4" stroke="#4f9cf9" stroke-width="1.6"/>
+        <path d="M7 10v4M10.5 7.5v9M14 9v6M17.5 11v2" stroke="#4f9cf9" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      LyricAlign
+    </a>
+    <nav class="nav">
+      <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+      <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
+    </nav>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" style="padding:52px 0 8px">
+  <div class="wrap">
+    <h1 style="font-size:34px"><span class="zh">更新日志</span><span class="en">Changelog</span></h1>
+    <p class="lede">
+      <span class="zh">按版本倒序。每条都对应一次实际运行的测试。</span>
+      <span class="en">Newest first. Every entry maps to a real test run.</span>
+    </p>
+  </div>
+</section>
+
+<section style="border-top:none;padding-top:8px">
+  <div class="wrap" style="max-width:820px">
+
+    <div class="log-item">
+      <span class="v">v0.1.2</span><span class="d">2026-12-05</span>
+      <ul>
+        <li><span class="zh"><strong>两个按钮语义拆清</strong>：「校对/听译」只改文字、绝不动时间轴；「对轴」先确认文字，再按这段录音重算时间。</span>
+            <span class="en"><strong>Two buttons, two jobs:</strong> Proofread/transcribe edits wording only and never touches timing; Align confirms the words, then re-times against this recording.</span></li>
+        <li><span class="zh">没校对过的歌，点「对轴」会先自动校对，再对轴——只调一次云端，不多花一次钱。</span>
+            <span class="en">Unaligned-but-unproofread songs get proofread automatically inside Align — one cloud pass, not two.</span></li>
+        <li><span class="zh">云端听审改并发（默认 3 路，实测 2.84× 加速）；撞 429 会退避重试。</span>
+            <span class="en">Parallel cloud listening (3 lanes by default, 2.84× measured); 429s back off and retry.</span></li>
+        <li><span class="zh">界面换成 Windows 11 风格（sv-ttk），修掉了禁用按钮文字看不清、底部日志条消失。</span>
+            <span class="en">Windows 11 styled UI (sv-ttk); fixed unreadable disabled buttons and the missing log strip.</span></li>
+        <li><span class="zh">预算上限默认关闭，只记账不拦截（设置里可重新打开）。</span>
+            <span class="en">Budget caps off by default — costs are logged, not blocked (re-enable in Settings).</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.1.1</span><span class="d">2026-12-05</span>
+      <ul>
+        <li><span class="zh">修掉「② 校对歌词」必然报错的解包 bug（<code>analyze()</code> 返回元组被当成列表用）。</span>
+            <span class="en">Fixed a crash in “Proofread” — <code>analyze()</code> returns a tuple that was used as a list.</span></li>
+        <li><span class="zh">没有参考歌词时不再写空 LRC，改为自动听译并标记 <code>[by:AI 听译 …]</code>。</span>
+            <span class="en">No more empty LRCs without reference lyrics — it transcribes and tags <code>[by:AI …]</code>.</span></li>
+        <li><span class="zh">支持打包成独立 exe（PyInstaller，配置与输出留在程序目录）。</span>
+            <span class="en">Packaged as a standalone exe (PyInstaller; config and output stay beside it).</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.1.0</span><span class="d">2026-12-05</span>
+      <ul>
+        <li><span class="zh">首个版本：DSF 原生解码、人声检测、切片上传、云端听审、本地合成时间轴。</span>
+            <span class="en">First release: native DSF decode, voice detection, slice upload, cloud listening, local timeline assembly.</span></li>
+        <li><span class="zh">五个歌词源（网易云 / LRCLIB / QQ / 酷狗 / syncedlyrics），带打分与存疑拒收。</span>
+            <span class="en">Five lyric sources (NetEase / LRCLIB / QQ / Kugou / syncedlyrics) with scoring and low-confidence rejection.</span></li>
+        <li><span class="zh">保守校对策略：至少 15 行不同且占比 30% 才替换；大小写与标点不算差异。</span>
+            <span class="en">Conservative proofreading: at least 15 differing lines and 30% ratio before replacing; case and punctuation ignored.</span></li>
+        <li><span class="zh">修掉审计发现的六处偏差来源（鼓点被判人声、切片被二次扩边、吸附窗口过大等）。</span>
+            <span class="en">Fixed six offset sources found in audit (drums misread as vocals, double-padded slices, oversized snap window).</span></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <span>© 2026 LyricAlign</span>
+    <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+    <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+    <span class="sp muted">
+      <span class="zh">本地处理 · 只上传人声片段</span>
+      <span class="en">Processed locally · only voice slices leave</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

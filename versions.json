@@ -1,0 +1,29 @@
+{
+  "dl_base": "https://REPLACE-WITH-YOUR-R2-PUBLIC-DOMAIN",
+  "version": "v0.2.2",
+  "file": "LyricAlign-Setup-0.2.2.exe",
+  "size": 28729968,
+  "date": "2026-12-06",
+  "sha256": "849e911b65f219d59414ff0c21836c4c465ed5d6149a45231218b11a2b1e7f52",
+  "platform": "windows-x64",
+  "all": [
+    {
+      "version": "v0.2.2",
+      "file": "LyricAlign-Setup-0.2.2.exe",
+      "date": "2026-12-06",
+      "size": 28729968,
+      "sha256": "849e911b65f219d59414ff0c21836c4c465ed5d6149a45231218b11a2b1e7f52",
+      "notes_zh": "改成 pywebview 玻璃界面；单文件安装包（可自定义目录、可卸载）；去掉窗口白边；修掉最大化后缩不回来、拖动跳窗、界面卡顿。",
+      "notes_en": "New WebView glass UI; single .exe installer with custom folder and uninstall; fixed window border, maximize/restore, drag jumping and UI stalls."
+    },
+    {
+      "version": "v0.1.2",
+      "file": "LyricAlign-v0.1.2.7z",
+      "date": "2026-12-05",
+      "size": 25208431,
+      "sha256": "de0ca7c3aa6e5d34c1b39026cc319536f9b37da46dcb39beb63fb0aa2b7eb50d",
+      "notes_zh": "校对只改字、对轴先校对再贴时间；听审并发 3 路；旧版 tkinter 界面。",
+      "notes_en": "Proofread edits text only; Align proofreads first then re-times. Parallel listening. Legacy tkinter UI."
+    }
+  ]
+}

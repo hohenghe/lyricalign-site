@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用文档 · LyricAlign</title>
+<meta name="description" content="LyricAlign 安装、三步用法、批量处理、三个按钮的分工与故障排查。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="4" stroke="#4f9cf9" stroke-width="1.6"/>
+        <path d="M7 10v4M10.5 7.5v9M14 9v6M17.5 11v2" stroke="#4f9cf9" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      LyricAlign
+    </a>
+    <nav class="nav">
+      <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+      <a href="changelog.html"><span class="zh">更新日志</span><span class="en">Changelog</span></a>
+    </nav>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" style="padding:52px 0 8px">
+  <div class="wrap">
+    <h1 style="font-size:34px"><span class="zh">使用文档</span><span class="en">Documentation</span></h1>
+    <p class="lede">
+      <span class="zh">从装 FFmpeg 到导出第一份 LRC，全程大约十分钟。</span>
+      <span class="en">From installing FFmpeg to your first exported LRC — about ten minutes.</span>
+    </p>
+  </div>
+</section>
+
+<section style="border-top:none;padding-top:8px">
+  <div class="wrap">
+
+    <h2><span class="zh">1 · 安装</span><span class="en">1 · Install</span></h2>
+    <p class="sub"><span class="zh">装好 FFmpeg，然后解压程序。</span><span class="en">Get FFmpeg, then unzip the app.</span></p>
+    <table>
+      <tbody>
+        <tr>
+          <td style="width:34%"><span class="zh">装 FFmpeg</span><span class="en">Install FFmpeg</span></td>
+          <td><code>winget install Gyan.FFmpeg</code><br>
+            <span class="zh">装完重开终端，<code>ffmpeg -version</code> 有输出即可。不想装到系统里，也可以把 <code>ffmpeg.exe</code> 放到程序目录。</span>
+            <span class="en">Reopen the terminal; <code>ffmpeg -version</code> should print something. You can also drop <code>ffmpeg.exe</code> next to the app.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="zh">解压程序</span><span class="en">Unzip the app</span></td>
+          <td>
+            <span class="zh">双击 <code>LyricAlign-Setup-0.2.2.exe</code>，选好安装目录，一路下一步。装完在开始菜单和桌面都有入口。</span>
+            <span class="en">Double-click <code>LyricAlign-Setup-0.2.2.exe</code>, choose a folder, click Next. Start-menu and desktop shortcuts are created.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="zh">首次启动</span><span class="en">First launch</span></td>
+          <td>
+            <span class="zh">双击 <code>LyricAlign.exe</code>，同目录会自动生成 <code>config.json</code>、<code>work\</code>、<code>out\</code>、<code>logs\</code>。</span>
+            <span class="en">Double-click <code>LyricAlign.exe</code>; it creates <code>config.json</code>, <code>work\</code>, <code>out\</code>, <code>logs\</code> beside itself.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin-top:44px"><span class="zh">2 · 填 API 设置</span><span class="en">2 · Configure the API</span></h2>
+    <p class="sub"><span class="zh">点右上角「⚙ 设置」。不填也能用本地功能，只是不能云端听审。</span><span class="en">Click ⚙ Settings. Local features work without it; only cloud listening needs a key.</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th><span class="zh">字段</span><span class="en">Field</span></th>
+          <th><span class="zh">说明</span><span class="en">What to put</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="zh">服务商</span><span class="en">Provider</span></td>
+          <td><span class="zh">Gemini / OpenAI / 中转（OpenAI 兼容）三个槽位，可各填一套。</span><span class="en">Three slots: Gemini / OpenAI / relay (OpenAI-compatible). Fill whichever you use.</span></td></tr>
+        <tr><td>Base URL</td>
+          <td><span class="zh">OpenAI 兼容端点一般以 <code>/v1</code> 结尾。填错会报 404，程序会提示当前地址。</span><span class="en">OpenAI-compatible endpoints usually end with <code>/v1</code>. A wrong path yields 404 and the app prints the current URL.</span></td></tr>
+        <tr><td>API Key</td>
+          <td><span class="zh">只写入本机 <code>config.json</code>。点「测试连接」只会拉模型列表，不产生音频费用。</span><span class="en">Written only to local <code>config.json</code>. “Test connection” just lists models — no audio cost.</span></td></tr>
+        <tr><td><span class="zh">模型名</span><span class="en">Model</span></td>
+          <td><span class="zh">必须是能听音频的模型。列表里没有不代表不能用，以「测试连接」或一次极短试听为准。</span><span class="en">Must accept audio input. Absence from the list does not mean unusable — trust a short test call.</span></td></tr>
+        <tr><td><span class="zh">音频字段</span><span class="en">Audio field</span></td>
+          <td><span class="zh">OpenAI 兼容端点的音频参数格式，常见 <code>input_audio</code>；不确定就逐个试。</span><span class="en">How the endpoint expects audio. <code>input_audio</code> is common; try the others if it fails.</span></td></tr>
+        <tr><td><span class="zh">听审并发</span><span class="en">Concurrency</span></td>
+          <td><span class="zh">默认 3 路。撞限流报 429 就降到 2 或 1。</span><span class="en">3 by default. On 429 rate limits, drop to 2 or 1.</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin-top:44px"><span class="zh">3 · 处理一首歌</span><span class="en">3 · Process a song</span></h2>
+    <p class="sub"><span class="zh">三步，每步都能单独停下来检查。</span><span class="en">Three steps, each safe to stop and inspect.</span></p>
+    <div class="steps">
+      <div class="step">
+        <h3><span class="zh">准备 / 估算</span><span class="en">Prepare / estimate</span></h3>
+        <p><span class="zh">选音频后点它。本地解码、找人声、切片，然后算出这次要花多少钱。全程免费。</span>
+        <span class="en">Pick audio, click this. Local decode, voice detection, slicing, then a cost estimate. Free.</span></p>
+      </div>
+      <div class="step">
+        <h3><span class="zh">① 添加歌词</span><span class="en">① Add lyrics</span></h3>
+        <p><span class="zh">只下载歌词，不调云端。同目录同名 .lrc，外语歌带译文行。</span>
+        <span class="en">Download only, no cloud. Writes a same-named .lrc; foreign songs get translated lines.</span></p>
+      </div>
+      <div class="step">
+        <h3><span class="zh">② 校对 / 听译</span><span class="en">② Proofread / transcribe</span></h3>
+        <p><span class="zh">只改文字，不动时间轴。已有歌词就校对，没有就听译并标记来源。</span>
+        <span class="en">Text only, timing untouched. Proofreads existing lyrics, or transcribes and tags the source.</span></p>
+      </div>
+      <div class="step">
+        <h3><span class="zh">对轴</span><span class="en">Align</span></h3>
+        <p><span class="zh">先确认文字对不对（没校对过会顺手校对），再按这段录音重算每一句的时间。</span>
+        <span class="en">Confirms the words first (proofreading if needed), then re-times every line to this recording.</span></p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="zh">跑完会同时写三处：<code>out\歌曲名.aligned.lrc</code>（归档）、音频同目录的 <code>歌曲名.lrc</code>（直接可用，原文件备份为 <code>.lrc.bak-时间</code>），以及一份 <code>.report.json</code> 记录每片花了多少。</span>
+      <span class="en">Three outputs are written: <code>out\name.aligned.lrc</code> (archive), <code>name.lrc</code> next to the audio (ready to use, original backed up as <code>.lrc.bak-…</code>), and a <code>.report.json</code> with per-slice costs.</span>
+    </div>
+
+    <h2 style="margin-top:44px"><span class="zh">4 · 批量</span><span class="en">4 · Batch</span></h2>
+    <p class="sub"><span class="zh">队列能一次放几十首，确认框只弹一次。</span><span class="en">Queue dozens of songs; you confirm the cost once.</span></p>
+    <table>
+      <tbody>
+        <tr><td style="width:34%"><span class="zh">添加文件夹…</span><span class="en">Add folder…</span></td>
+          <td><span class="zh">把整个目录的音频加入队列，同名 .lrc 自动配对。</span><span class="en">Adds every audio file in a folder; matching .lrc files are attached automatically.</span></td></tr>
+        <tr><td><span class="zh">添加文件…</span><span class="en">Add files…</span></td>
+          <td><span class="zh">手动多选，可跨目录。</span><span class="en">Multi-select across folders.</span></td></tr>
+        <tr><td><span class="zh">批量处理</span><span class="en">Run batch</span></td>
+          <td><span class="zh">本地准备 3 首并行，云端按设置的并发数。每首状态实时更新，失败不会中断整批。</span><span class="en">Prepares 3 songs in parallel, then listens at your concurrency setting. One failure does not stop the batch.</span></td></tr>
+        <tr><td><span class="zh">已处理记忆</span><span class="en">Memory</span></td>
+          <td><span class="zh">对过轴或校过的文件会记下来，重复导入时跳过；文件改动过则重新处理。</span><span class="en">Aligned/proofread files are remembered and skipped on re-import; modified files are reprocessed.</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin-top:44px"><span class="zh">5 · 命令行</span><span class="en">5 · Command line</span></h2>
+    <p class="sub"><span class="zh">适合跑脚本或排查问题。</span><span class="en">For scripting and troubleshooting.</span></p>
+    <table>
+      <tbody>
+        <tr><td style="width:34%"><span class="zh">只看本地准备</span><span class="en">Local prep only</span></td>
+          <td><code>LyricAlign.exe --cli "song.dsf" --lyrics song.lrc --dry-run</code></td></tr>
+        <tr><td><span class="zh">搜歌词</span><span class="en">Search lyrics</span></td>
+          <td><code>LyricAlign.exe --cli --probe "Hotel California"</code></td></tr>
+        <tr><td><span class="zh">只下载歌词</span><span class="en">Download lyrics only</span></td>
+          <td><code>LyricAlign.exe --cli --add "song.dsf" --dry-run</code></td></tr>
+        <tr><td><span class="zh">自检</span><span class="en">Self-test</span></td>
+          <td><code>LyricAlign.exe --selftest</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin-top:44px"><span class="zh">6 · 出错了看哪里</span><span class="en">6 · When something breaks</span></h2>
+    <table>
+      <thead><tr>
+        <th><span class="zh">现象</span><span class="en">Symptom</span></th>
+        <th><span class="zh">怎么办</span><span class="en">Fix</span></th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="zh">提示找不到 FFmpeg</span><span class="en">FFmpeg not found</span></td>
+          <td><span class="zh">装好后重开程序；或把 <code>ffmpeg.exe</code> 放到 <code>LyricAlign.exe</code> 旁边。</span><span class="en">Install and restart the app, or put <code>ffmpeg.exe</code> beside <code>LyricAlign.exe</code>.</span></td>
+        </tr>
+        <tr>
+          <td><span class="zh">点开始后转圈没反应</span><span class="en">Spinner, no request</span></td>
+          <td><span class="zh">看底部日志有没有红色报错；费用确认框可能被主窗口挡住，点一下主窗口再找它。</span><span class="en">Check the log at the bottom. The cost dialog may be hidden behind the main window.</span></td>
+        </tr>
+        <tr>
+          <td><span class="zh">401 / 403</span><span class="en">401 / 403</span></td>
+          <td><span class="zh">Key 无效或没权限。重新粘贴，注意别带空格。</span><span class="en">Invalid or unauthorized key. Re-paste it, without stray spaces.</span></td>
+        </tr>
+        <tr>
+          <td><span class="zh">404</span><span class="en">404</span></td>
+          <td><span class="zh">Base URL 多半少了 <code>/v1</code>，或模型名不存在。</span><span class="en">Base URL probably lacks <code>/v1</code>, or the model name is wrong.</span></td>
+        </tr>
+        <tr>
+          <td><span class="zh">429</span><span class="en">429</span></td>
+          <td><span class="zh">限流或余额不足。把并发降到 1~2，或隔几分钟再试。</span><span class="en">Rate limit or no balance. Drop concurrency to 1–2, or wait a few minutes.</span></td>
+        </tr>
+        <tr>
+          <td><span class="zh">400 且提到音频字段</span><span class="en">400 mentioning audio</span></td>
+          <td><span class="zh">该端点不认当前的音频参数格式，在设置里换「音频字段」逐个试。</span><span class="en">The endpoint rejects this audio field format. Try the other options under “Audio field”.</span></td>
+        </tr>
+        <tr>
+          <td><span class="zh">歌词整体偏几秒</span><span class="en">Everything off by seconds</span></td>
+          <td><span class="zh">用主界面「整体偏移(ms)」统一平移，或双击某行单独改。不要重新跑一遍。</span><span class="en">Use the global offset field, or double-click a line to edit it. No need to re-run.</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="meta">
+      <span class="zh">完整日志在程序目录的 <code>logs\</code>；出错时还会单独生成 <code>logs\error_时间.log</code>，带完整堆栈。</span>
+      <span class="en">Full logs live in <code>logs\</code>; failures also produce <code>logs\error_&lt;time&gt;.log</code> with a full traceback.</span>
+    </p>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <span>© 2026 LyricAlign</span>
+    <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+    <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+    <span class="sp muted">
+      <span class="zh">本地处理 · 只上传人声片段</span>
+      <span class="en">Processed locally · only voice slices leave</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

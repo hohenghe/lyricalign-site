@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下载 · LyricAlign</title>
+<meta name="description" content="下载 LyricAlign 安装包：Windows 10/11 64 位，双击 .exe 即可安装，可自定义安装位置。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="4" stroke="#4f9cf9" stroke-width="1.6"/>
+        <path d="M7 10v4M10.5 7.5v9M14 9v6M17.5 11v2" stroke="#4f9cf9" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      LyricAlign
+    </a>
+    <nav class="nav">
+      <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+      <a href="changelog.html"><span class="zh">更新日志</span><span class="en">Changelog</span></a>
+      <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
+    </nav>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" style="padding:52px 0 12px">
+  <div class="wrap">
+    <h1 style="font-size:34px"><span class="zh">下载 LyricAlign</span><span class="en">Download LyricAlign</span></h1>
+    <p class="lede">
+      <span class="zh">下载一个 <code>.exe</code> 安装包，双击就能装。安装向导可以自定义目录，卸载会在开始菜单留入口。装完直接运行，不需要装 Python，也不需要显卡。</span>
+      <span class="en">One <code>.exe</code> installer — double-click to install, pick any folder you like, and uninstall from the Start menu. No Python, no GPU needed.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 平台选择 ===================== -->
+<section style="padding-top:0;border-top:none">
+  <div class="wrap">
+    <h2 style="margin-bottom:6px"><span class="zh">选择你的系统</span><span class="en">Pick your platform</span></h2>
+    <p class="sub">
+      <span class="zh">目前只发布了 Windows 版；macOS 与 Linux 的适配情况见下方说明。</span>
+      <span class="en">Only Windows is available today; see the notes below for macOS and Linux.</span>
+    </p>
+
+    <div class="plat-grid">
+
+      <!-- Windows -->
+      <div class="plat on">
+        <div class="plat-head">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5.6l7.6-1v7.1H3V5.6zm0 12.8l7.6 1v-7.1H3v6.1zM11.6 4.4L21 3v8.7h-9.4V4.4zm0 15.2L21 21v-8.7h-9.4v7.3z" fill="#4f9cf9"/>
+          </svg>
+          <span>Windows</span>
+          <span class="badge ok"><span class="zh">可用</span><span class="en">Available</span></span>
+        </div>
+        <p class="plat-meta">Windows 10 1809+ / 11 · 64-bit · x64</p>
+        <p class="plat-note">
+          <span class="zh">安装包 <b id="winName">LyricAlign-Setup-0.2.2.exe</b>，约 <b id="winSize">27.4 MB</b>。</span>
+          <span class="en">Installer <b id="winName2">LyricAlign-Setup-0.2.2.exe</b>, about <b id="winSize2">27.4 MB</b>.</span>
+        </p>
+        <a class="btn btn-primary wide" id="dlBtn" href="#" aria-disabled="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="zh">下载安装包 (.exe)</span><span class="en">Download installer (.exe)</span>
+        </a>
+      <p class="plat-note" id="dlPending" hidden style="margin:10px 0 0">
+        <span class="zh">安装包托管在 Cloudflare R2，公开域名填进 <code>versions.json</code> 的 <code>dl_base</code> 后即可下载。</span>
+        <span class="en">The installer is hosted on Cloudflare R2. Fill the public domain into <code>dl_base</code> in <code>versions.json</code> to enable downloads.</span>
+      </p>
+        <a class="btn btn-ghost wide" href="dl/sha.txt" download>SHA-256</a>
+      </div>
+
+      <!-- macOS -->
+      <div class="plat off">
+        <div class="plat-head">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16.3 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.3-1.5-2.8-1.6-1.2-.1-2.3.7-2.9.7-.6 0-1.5-.7-2.5-.7-1.3 0-2.5.8-3.1 2-1.3 2.3-.3 5.6.9 7.4.6.9 1.4 1.9 2.4 1.9 1 0 1.3-.6 2.5-.6s1.5.6 2.5.6c1 0 1.7-.9 2.3-1.8.7-1 1-2 1-2.1 0 0-2-.8-2-2.7zM14.4 6.3c.5-.6.9-1.5.8-2.4-.8 0-1.8.5-2.4 1.2-.5.5-.9 1.4-.8 2.3.9.1 1.8-.5 2.4-1.1z" fill="#98a2b3"/>
+          </svg>
+          <span>macOS</span>
+          <span class="badge wait"><span class="zh">未发布</span><span class="en">Not yet</span></span>
+        </div>
+        <p class="plat-meta">macOS 13+ · Apple Silicon / Intel</p>
+        <p class="plat-note">
+          <span class="zh">代码本身跨平台，但窗口拖动、无边框标题栏、签名与公证都要按 Cocoa 重做，且必须在 Mac 真机上打包。暂无构建。</span>
+          <span class="en">Portable code, but dragging, the frameless title bar, signing and notarization all need a Cocoa rewrite on a real Mac. No build yet.</span>
+        </p>
+        <button class="btn wide" disabled><span class="zh">暂不可下载</span><span class="en">Unavailable</span></button>
+      </div>
+
+      <!-- Linux -->
+      <div class="plat off">
+        <div class="plat-head">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2c-2.2 0-3.4 1.7-3.4 4 0 1.6-.2 2.6-1 4.1-.6 1.2-1.6 2.4-1.9 3.9-.3 1.3.1 2.4 1 2.9 1.2.7 2.6.2 3.6.6.9.4 1.3.9 1.7.9s.8-.5 1.7-.9c1-.4 2.4.1 3.6-.6.9-.5 1.3-1.6 1-2.9-.3-1.5-1.3-2.7-1.9-3.9-.8-1.5-1-2.5-1-4.1 0-2.3-1.2-4-3.4-4z" fill="#98a2b3"/>
+            <ellipse cx="10.4" cy="6.4" rx=".9" ry="1.2" fill="#0f1115"/>
+            <ellipse cx="13.6" cy="6.4" rx=".9" ry="1.2" fill="#0f1115"/>
+            <path d="M11 9.2c.4.5 1.6.5 2 0" stroke="#0f1115" stroke-width=".9" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span>Linux</span>
+          <span class="badge wait"><span class="zh">未发布</span><span class="en">Not yet</span></span>
+        </div>
+        <p class="plat-meta">x86_64 · glibc 2.31+ · <span class="zh">需要 GTK 3 或 Qt</span><span class="en">GTK 3 or Qt</span></p>
+        <p class="plat-note">
+          <span class="zh">界面依赖 GTK 或 QtWebEngine，各发行版包名与版本差异大，还要另做 AppImage/deb。暂无验证过的构建。</span>
+          <span class="en">The UI needs GTK or QtWebEngine — package names differ per distro — plus an AppImage/deb build. No verified build yet.</span>
+        </p>
+        <button class="btn wide" disabled><span class="zh">暂不可下载</span><span class="en">Unavailable</span></button>
+      </div>
+
+    </div>
+
+    <details class="hash" open style="margin-top:18px">
+      <summary><span class="zh">安装包校验和</span><span class="en">Installer checksum</span></summary>
+      <code id="dlHash">849e911b65f219d59414ff0c21836c4c465ed5d6149a45231218b11a2b1e7f52</code>
+      <p class="meta" style="margin-top:10px">
+        <span class="zh">PowerShell 里核对：<code>Get-FileHash .\LyricAlign-Setup-0.2.2.exe -Algorithm SHA256</code></span>
+        <span class="en">Verify in PowerShell: <code>Get-FileHash .\LyricAlign-Setup-0.2.2.exe -Algorithm SHA256</code></span>
+      </p>
+    </details>
+
+    <p class="meta">
+      <span class="zh">安装包没有购买代码签名证书，Windows SmartScreen 可能提示「未知发布者」，点「更多信息 → 仍要运行」即可。校验和能对上就说明文件没被改过。</span>
+      <span class="en">The installer is not code-signed, so SmartScreen may say “Unknown publisher” — choose “More info → Run anyway”. Matching the checksum proves the file is untouched.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 安装后需要什么 ===================== -->
+<section>
+  <div class="wrap">
+    <h2><span class="zh">安装后需要什么</span><span class="en">What it needs after install</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th><span class="zh">项目</span><span class="en">Item</span></th>
+          <th><span class="zh">说明</span><span class="en">Detail</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="zh">系统</span><span class="en">OS</span></td>
+          <td><span class="zh">Windows 10 1809 及以上 / Windows 11，64 位</span><span class="en">Windows 10 1809+ / Windows 11, 64-bit</span></td>
+        </tr>
+        <tr>
+          <td>WebView2</td>
+          <td>
+            <span class="zh">界面用 WebView2 渲染。Windows 11 自带；Windows 10 若没有，安装向导会提示，可从微软官网装（离线包约 100 MB）。</span>
+            <span class="en">The UI renders in WebView2. Bundled with Windows 11; on Windows 10 the installer warns you if it is missing (offline runtime ~100 MB from Microsoft).</span>
+          </td>
+        </tr>
+        <tr>
+          <td>FFmpeg</td>
+          <td>
+            <span class="zh">必需。程序会依次找：程序目录、<code>ffmpeg\bin</code>、系统 PATH、winget 安装位置。可用 <code>winget install Gyan.FFmpeg</code>。</span>
+            <span class="en">Required. Looked up in: app folder, <code>ffmpeg\bin</code>, PATH, then the winget install path. <code>winget install Gyan.FFmpeg</code> works.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="zh">显卡</span><span class="en">GPU</span></td>
+          <td><span class="zh">不需要。全部本地处理走 CPU，实测 4 代 i7 足够。</span><span class="en">Not needed. All local work is CPU-only; a 4th-gen i7 is plenty.</span></td>
+        </tr>
+        <tr>
+          <td><span class="zh">API Key</span><span class="en">API key</span></td>
+          <td>
+            <span class="zh">云端听审才需要。设置里支持 Gemini 与任意 OpenAI 兼容端点（含国内中转、本地推理）。</span>
+            <span class="en">Only for the cloud listen-through. Gemini and any OpenAI-compatible endpoint are supported.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="zh">磁盘</span><span class="en">Disk</span></td>
+          <td>
+            <span class="zh">安装后约 86 MB；处理时在音频同目录建 <code>.lalign_tmp</code>，一首约 15 MB，导出后自动删除。</span>
+            <span class="en">About 86 MB installed. Working files go to <code>.lalign_tmp</code> next to your audio (~15 MB per song) and are removed after export.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="zh">所有版本</span><span class="en">All versions</span></h2>
+    <p class="sub"><span class="zh">旧版本只做存档，新功能请用最新版。</span><span class="en">Older builds are archival; use the latest for new work.</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th><span class="zh">版本</span><span class="en">Version</span></th>
+          <th><span class="zh">日期</span><span class="en">Date</span></th>
+          <th><span class="zh">大小</span><span class="en">Size</span></th>
+          <th><span class="zh">下载</span><span class="en">Download</span></th>
+          <th>SHA-256</th>
+        </tr>
+      </thead>
+      <tbody id="verList">
+        <tr>
+          <td><code>v0.2.2</code></td>
+          <td>2026-12-06</td>
+          <td>27.4 MB</td>
+          <td><a href="dl/LyricAlign-Setup-0.2.2.exe" download><span class="zh">下载</span><span class="en">Download</span></a></td>
+          <td class="muted" style="font-family:var(--mono);font-size:12px">849e911b65f219d5…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <span>© 2026 LyricAlign</span>
+    <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+    <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
+    <span class="sp muted">
+      <span class="zh">本地处理 · 只上传人声片段</span>
+      <span class="en">Local processing · only vocal slices are uploaded</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

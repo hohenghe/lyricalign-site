@@ -1,0 +1,5 @@
+# 安装包走 Cloudflare R2，不进仓库
+dl/*.exe
+dl/*.7z
+dl/*.zip
+dl/sha.txt

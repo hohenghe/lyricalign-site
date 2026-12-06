@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LyricAlign · Live 演唱会歌词精准对齐</title>
+<meta name="description" content="把 Live 演唱会的歌词时间轴，按这一版录音一句一句重算。本地解码不花钱，只把有人声的片段送云端听一遍。">
+<meta property="og:title" content="LyricAlign · Live 演唱会歌词精准对齐">
+<meta property="og:description" content="前奏变长、少唱一段、临时改词——录音室的时间轴在这里一律不认。">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="4" stroke="#4f9cf9" stroke-width="1.6"/>
+        <path d="M7 10v4M10.5 7.5v9M14 9v6M17.5 11v2" stroke="#4f9cf9" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      LyricAlign
+    </a>
+    <nav class="nav">
+      <a href="#problems"><span class="zh">解决什么</span><span class="en">Problems</span></a>
+      <a href="#how"><span class="zh">怎么做的</span><span class="en">How it works</span></a>
+      <a href="#numbers"><span class="zh">实测</span><span class="en">Numbers</span></a>
+      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+      <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="download.html">
+      <span class="zh">下载</span><span class="en">Download</span>
+    </a>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 首屏 ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#34d399"/></svg>
+        <span class="zh">Windows · 本地处理 · 一首约 $0.05</span>
+        <span class="en">Windows · Local processing · ~$0.05 per song</span>
+      </span>
+      <h1>
+        <span class="zh">Live 演唱会的歌词，<br><span class="hl">按这一版录音</span>重算时间轴</span>
+        <span class="en">Lyrics that follow <span class="hl">this</span> recording,<br>not the studio one</span>
+      </h1>
+      <p class="lede">
+        <span class="zh">前奏多弹了 90 秒、副歌少唱一遍、歌手临时改了词——现成的 LRC 一律对不上。LyricAlign 先听这一版实际唱了什么，再把每一句贴回真实的那一秒。</span>
+        <span class="en">A longer intro, a skipped chorus, a line the singer changed on the night — the LRC you downloaded will be wrong. LyricAlign listens to what was actually sung, then pins every line to the real second.</span>
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="download.html">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="zh">下载安装包</span>
+          <span class="en">Download for Windows</span>
+        </a>
+        <a class="btn btn-ghost" href="docs.html">
+          <span class="zh">看怎么用</span><span class="en">Read the guide</span>
+        </a>
+      </div>
+      <p class="meta">
+        <span class="zh">一个 .exe 装好就用 · 无需显卡 · 你的 API Key 只存在本机</span>
+        <span class="en">One .exe installer · no GPU · your API key never leaves your machine</span>
+      </p>
+    </div>
+    <div class="shot">
+      <img src="assets/shot-main.png" alt="LyricAlign 主界面" width="1280" height="820">
+    </div>
+  </div>
+</section>
+
+<!-- ============ 解决什么 ============ -->
+<section id="problems">
+  <div class="wrap">
+    <h2><span class="zh">为什么网上的 LRC 对不上</span><span class="en">Why downloaded lyrics never line up</span></h2>
+    <p class="sub">
+      <span class="zh">因为那份时间轴属于录音室版本，而你手上是当天晚上那一场。</span>
+      <span class="en">Because that timeline belongs to the studio take. Yours is from that night.</span>
+    </p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">INTRO +90s</span>
+        <h3><span class="zh">前奏被拉长</span><span class="en">The intro got longer</span></h3>
+        <p>
+          <span class="zh">观众欢呼、吉他试音、多弹一段前奏。整首歌后面每一句都往后漂，越到后面偏得越多。</span>
+          <span class="en">Crowd noise, a guitar check, an extra intro phrase. Everything after it drifts — and the drift grows.</span>
+        </p>
+      </div>
+      <div class="card">
+        <span class="tag">VERSE CUT</span>
+        <h3><span class="zh">少唱了一整段</span><span class="en">A verse was cut</span></h3>
+        <p>
+          <span class="zh">现场版常常砍掉第二段主歌。文字还在，时间轴上却永远等不到那一句。</span>
+          <span class="en">Live versions often drop the second verse. The words still exist; the audio never arrives.</span>
+        </p>
+      </div>
+      <div class="card">
+        <span class="tag">AD-LIB</span>
+        <h3><span class="zh">临时改词、加唱</span><span class="en">Words changed on the night</span></h3>
+        <p>
+          <span class="zh">歌手把一句改成另一句，或者即兴多唱两句。原歌词既不是错的，也不完全对。</span>
+          <span class="en">A line gets swapped, or two improvised lines appear. The old lyric is neither right nor wrong.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 怎么做的 ============ -->
+<section id="how">
+  <div class="wrap">
+    <h2><span class="zh">四步，本地做重活，云端只听一遍</span><span class="en">Four steps — heavy lifting stays local</span></h2>
+    <p class="sub">
+      <span class="zh">整首 DSF 不会上传。只有判定为「有人在唱」的片段才会送出去。</span>
+      <span class="en">The full DSF never gets uploaded. Only the stretches judged to contain singing leave your machine.</span>
+    </p>
+    <div class="steps">
+      <div class="step">
+        <h3><span class="zh">解码与找人声</span><span class="en">Decode &amp; find the voice</span></h3>
+        <p>
+          <span class="zh">FFmpeg 解 DSD 到 16 kHz 单声道，再用频谱判据剔掉纯鼓点与贝斯段。</span>
+          <span class="en">FFmpeg decodes DSD to 16 kHz mono, then spectral tests drop drum-only and bass-only stretches.</span>
+        </p>
+      </div>
+      <div class="step">
+        <h3><span class="zh">切片上传</span><span class="en">Slice &amp; upload</span></h3>
+        <p>
+          <span class="zh">40 秒一片，只切有人声的地方。一首 6 分半的歌通常压到 5~8 MB。</span>
+          <span class="en">40-second slices, voice regions only. A 6½-minute song usually lands at 5–8 MB.</span>
+        </p>
+      </div>
+      <div class="step">
+        <h3><span class="zh">云端听审</span><span class="en">Cloud listen-through</span></h3>
+        <p>
+          <span class="zh">模型逐片回答：这一句唱了没有、改成什么、从第几秒开始。</span>
+          <span class="en">The model answers per slice: was this line sung, what changed, from which second.</span>
+        </p>
+      </div>
+      <div class="step">
+        <h3><span class="zh">本地合成时间轴</span><span class="en">Local timeline assembly</span></h3>
+        <p>
+          <span class="zh">去重、对齐、吸附到真实起唱点，再校验时间戳单调、无重叠、不落在间奏里。</span>
+          <span class="en">Dedupe, align, snap to real onsets, then validate monotonicity, overlaps, and instrumental gaps.</span>
+        </p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="zh"><strong>三个按钮，各管一件事：</strong>① 添加歌词只负责下载；② 校对/听译只改文字、不动时间轴；对轴会先确认文字，再按这段录音重算时间。</span>
+      <span class="en"><strong>Three buttons, three jobs:</strong> ① Add lyrics only downloads; ② Proofread/transcribe only fixes wording, never touches timing; Align confirms the words first, then re-times them against this recording.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 数字 ============ -->
+<section id="numbers">
+  <div class="wrap">
+    <h2><span class="zh">实测数字，不是估算</span><span class="en">Measured, not estimated</span></h2>
+    <p class="sub">
+      <span class="zh">测试机：ThinkPad T440p / i7-4702MQ / 16 GB / 无独显。素材：Hotel California 现场版 DSD128，6 分 32 秒。</span>
+      <span class="en">Test machine: ThinkPad T440p / i7-4702MQ / 16 GB / no discrete GPU. Source: Hotel California live, DSD128, 6:32.</span>
+    </p>
+    <div class="stats">
+      <div class="stat">
+        <div class="n">3.2<span style="font-size:16px">s</span></div>
+        <div class="k"><span class="zh">本地准备（含解码）</span><span class="en">Local prep (incl. decode)</span></div>
+      </div>
+      <div class="stat">
+        <div class="n">5.8<span style="font-size:16px">MB</span></div>
+        <div class="k"><span class="zh">实际外传数据量</span><span class="en">Actually uploaded</span></div>
+      </div>
+      <div class="stat">
+        <div class="n">$0.046</div>
+        <div class="k"><span class="zh">一首的云端费用</span><span class="en">Cloud cost per song</span></div>
+      </div>
+      <div class="stat">
+        <div class="n">90–130×</div>
+        <div class="k"><span class="zh">DSD 解码速度（实时倍数）</span><span class="en">DSD decode speed (× realtime)</span></div>
+      </div>
+    </div>
+    <p class="meta" style="margin-top:18px">
+      <span class="zh">费用按 8 片、每片约 $0.011 计。换成更便宜的模型或减少切片还会更低。</span>
+      <span class="en">Based on 8 slices at ~$0.011 each. A cheaper model or fewer slices costs less still.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ 下载 ============ -->
+<section id="download">
+  <div class="wrap">
+    <h2><span class="zh">下载</span><span class="en">Download</span></h2>
+    <p class="sub">
+      <span class="zh">Windows 10 / 11 64 位。一个 <code>.exe</code> 安装包，双击安装，可自定义目录，卸载在开始菜单；不用装 Python，也不需要显卡。</span>
+      <span class="en">Windows 10 / 11, 64-bit. One <code>.exe</code> installer — double-click, pick a folder, done.</span>
+    </p>
+    <div class="dl">
+      <div class="icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h10" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="info">
+        <div class="name" id="dlName">LyricAlign-Setup-0.2.2.exe</div>
+        <div class="size" id="dlSize">
+          <span class="zh">27.4 MB · 2026-12-06</span><span class="en">27.4 MB · 2026-12-06</span>
+        </div>
+      </div>
+      <a class="btn btn-primary" id="dlBtn" href="dl/LyricAlign-Setup-0.2.2.exe" download>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="zh">下载安装包</span><span class="en">Download</span>
+      </a>
+    </div>
+    <details class="hash">
+      <summary><span class="zh">校验和（SHA-256）</span><span class="en">Checksum (SHA-256)</span></summary>
+      <code id="dlHash">—</code>
+    </details>
+    <p class="meta">
+      <span class="zh">还需要 FFmpeg。程序会自己找，找不到就用 <code>winget install Gyan.FFmpeg</code>，或把 <code>ffmpeg.exe</code> 放到程序目录。</span>
+      <span class="en">FFmpeg is required. The app looks for it automatically — otherwise <code>winget install Gyan.FFmpeg</code>, or drop <code>ffmpeg.exe</code> next to the exe.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="wrap">
+    <h2><span class="zh">常见问题</span><span class="en">FAQ</span></h2>
+    <p class="sub"><span class="zh">先看这六条，多半能省一次提问。</span><span class="en">These six answer most questions.</span></p>
+
+    <details>
+      <summary><span class="zh">会不会把我整首歌传到网上？</span><span class="en">Does it upload my whole song?</span></summary>
+      <p>
+        <span class="zh">不会。DSF 在本地解码，只有被判定为「有人在唱」的片段才切片上传，一首 6 分半的歌通常 5~8 MB。整段前奏、间奏、掌声都留在本机。</span>
+        <span class="en">No. The DSF is decoded locally; only slices judged to contain singing are uploaded — 5–8 MB for a 6½-minute song. Intros, interludes and applause stay on your machine.</span>
+      </p>
+    </details>
+
+    <details>
+      <summary><span class="zh">必须用 Gemini 吗？</span><span class="en">Do I have to use Gemini?</span></summary>
+      <p>
+        <span class="zh">不必。设置里能填任意 OpenAI 兼容端点（含国内中转和本地推理服务），API 地址、模型名、Key 都由你自己填。Gemini 只是内置的首选。</span>
+        <span class="en">No. Any OpenAI-compatible endpoint works — including domestic relays and local inference servers. Base URL, model name and key are all yours to set. Gemini is just the built-in default.</span>
+      </p>
+    </details>
+
+    <details>
+      <summary><span class="zh">我的 API Key 存在哪？</span><span class="en">Where is my API key stored?</span></summary>
+      <p>
+        <span class="zh">只写在程序目录下的 <code>config.json</code>，明文，不上传、不外发。换机器时记得别把它一起复制出去。</span>
+        <span class="en">In <code>config.json</code> next to the exe, in plain text. It is never uploaded. Be careful when copying the folder to another machine.</span>
+      </p>
+    </details>
+
+    <details>
+      <summary><span class="zh">一首歌要花多少钱？</span><span class="en">How much does one song cost?</span></summary>
+      <p>
+        <span class="zh">实测一首约 $0.046（约 0.33 元）。费用取决于上传音频的秒数与输出字数，程序在每次调用前会先算给你看，默认还要你点确认。</span>
+        <span class="en">About $0.046 per song in our measurements. Cost tracks uploaded seconds and output length; the app shows an estimate before every call and asks for confirmation by default.</span>
+      </p>
+    </details>
+
+    <details>
+      <summary><span class="zh">支持哪些格式？</span><span class="en">Which formats are supported?</span></summary>
+      <p>
+        <span class="zh">DSF / DFF 原生支持，FLAC、WAV、M4A、MP3、OGG、OPUS、AIFF、WV 走 FFmpeg 解码。歌词输入接受 LRC、TXT、SRT，双语对照的 LRC 会自动识别译文行。</span>
+        <span class="en">DSF/DFF natively; FLAC, WAV, M4A, MP3, OGG, OPUS, AIFF and WV via FFmpeg. Lyrics can be LRC, TXT or SRT — bilingual LRC pairs are detected automatically.</span>
+      </p>
+    </details>
+
+    <details>
+      <summary><span class="zh">杀毒软件报毒怎么办？</span><span class="en">My antivirus flags the exe</span></summary>
+      <p>
+        <span class="zh">PyInstaller 打包的程序常被误报，本程序不会写入系统目录、不注册服务、不开机自启。可以加白名单，或按文档从源码打包。发布包里带 SHA-256，可先核对再运行。</span>
+        <span class="en">PyInstaller bundles are frequently false-flagged. This app writes nothing to system folders, installs no service and no autostart. Whitelist it, or build from source. Each release ships a SHA-256 you can verify first.</span>
+      </p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <span>© 2026 LyricAlign</span>
+    <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+    <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
+    <a href="changelog.html"><span class="zh">更新日志</span><span class="en">Changelog</span></a>
+    <span class="sp muted">
+      <span class="zh">本地处理 · 只上传人声片段</span>
+      <span class="en">Processed locally · only voice slices leave</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
