@@ -19,7 +19,7 @@
     // 关键：带 Sec-Fetch-Mode: navigate 的浏览器导航请求会跳过 Worker 直接走
     // not_found_handling，导致 /admin、/feedback 这类无扩展名入口 404。
     // 把这些路径强制先交给 Worker。
-    "run_worker_first": ["/", "/admin", "/admin/api/*", "/feedback", "/ticket", "/api/*", "/dl/*"]
+    "run_worker_first": ["/*"]
   },
 
   // 桶已建好（lyrics-dl），这里声明绑定，部署时自动挂上，

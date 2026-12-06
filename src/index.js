@@ -225,6 +225,68 @@ async function adminApi(request, env, path, method) {
   return fail(404, "no_route", "没有这个接口");
 }
 
+
+/* --------------------- 域名无关的 SEO 输出 --------------------- */
+
+/**
+ * HTML 里所有绝对链接写成 __ORIGIN__，这里按请求的真实域名替换。
+ * 好处：绑 .cc.cd、换域名、加 www，都不需要改一行 HTML，
+ * canonical / og:url / sitemap 自动跟随，不会出现「canonical 指向旧域名」这种 SEO 硬伤。
+ */
+async function injectOrigin(response, request) {
+  const ct = response.headers.get("content-type") || "";
+  if (!ct.includes("text/html")) return response;
+  // 304/204 不能带 body，也不能读 body（读了就废了）
+  if (response.status === 304 || response.status === 204) return response;
+
+  const body = await response.text();
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  // assets 可能带 gzip/br，body 已被我们解成明文，编码头必须去掉
+  headers.delete("content-encoding");
+
+  const origin = new URL(request.url).origin;
+  const out = body.includes("__ORIGIN__") ? body.replaceAll("__ORIGIN__", origin) : body;
+  return new Response(out, { status: response.status, headers });
+}
+
+const SITEMAP_PAGES = [
+  ["/", "1.0", "weekly"],
+  ["/download.html", "0.9", "weekly"],
+  ["/docs.html", "0.8", "monthly"],
+  ["/changelog.html", "0.5", "weekly"],
+  ["/feedback", "0.4", "monthly"],
+];
+
+function sitemap(origin) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = SITEMAP_PAGES.map(
+    ([u, pri, freq]) =>
+      `  <url><loc>${origin}${u}</loc><lastmod>${today}</lastmod>` +
+      `<changefreq>${freq}</changefreq><priority>${pri}</priority></url>`
+  ).join("\n");
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  );
+}
+
+function robotsTxt(origin) {
+  return [
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /admin.html",
+    "Disallow: /admin/api/",
+    "Disallow: /api/",
+    "Disallow: /ticket",
+    "Disallow: /ticket.html",
+    "",
+    `Sitemap: ${origin}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
+
 /* ------------------------------ 主路由 ------------------------------ */
 
 export default {
@@ -245,6 +307,26 @@ export default {
         if (method !== "GET") return new Response("Method Not Allowed", { status: 405 });
         if (ALLOW_DL.test(name)) await bump(env, "dl", name);
         return handleDownload(name, env, request);
+      }
+
+      // 站点地图与 robots：按请求域名动态生成，换域名不用改文件
+      if (path === "/sitemap.xml" && method === "GET") {
+        const origin = url.origin;
+        return new Response(sitemap(origin), {
+          headers: {
+            "content-type": "application/xml; charset=utf-8",
+            "cache-control": "public, max-age=3600",
+          },
+        });
+      }
+      if (path === "/robots.txt" && method === "GET") {
+        const origin = url.origin;
+        return new Response(robotsTxt(origin), {
+          headers: {
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "public, max-age=3600",
+          },
+        });
       }
 
       // 匿名可读的配置状态：只回布尔，不回任何值。
@@ -334,10 +416,11 @@ export default {
       // 友好的无扩展名入口
       const alias = { "/": "/index.html", "/admin": "/admin.html", "/admin/": "/admin.html", "/feedback": "/feedback.html", "/ticket": "/ticket.html" };
       if (alias[path]) {
-        return env.ASSETS.fetch(new Request(new URL(alias[path], url.origin), request));
+        const r = await env.ASSETS.fetch(new Request(new URL(alias[path], url.origin), request));
+        return injectOrigin(r, request);
       }
 
-      return env.ASSETS.fetch(request);
+      return injectOrigin(await env.ASSETS.fetch(request), request);
     } catch (e) {
       console.error("worker error", e);
       return fail(500, "internal", "服务器出错了，请稍后再试");
