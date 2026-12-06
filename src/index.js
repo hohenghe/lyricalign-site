@@ -251,18 +251,35 @@ export default {
       // 用途：在 Cloudflare 改完变量后，浏览器打开 /api/status 一眼看出有没有生效。
       if (path === "/api/status") {
         const k = (env.RESEND_API_KEY || "").trim();
-        return json({
+        const got = {
+          ADMIN_PASSWORD: !!(env.ADMIN_PASSWORD || "").trim(),
+          ADMIN_SESSION_SECRET: !!(env.ADMIN_SESSION_SECRET || "").trim(),
+          TICKET_EMAIL: !!(env.TICKET_EMAIL || "").trim(),
+          RESEND_API_KEY: !!k,
+        };
+        const missing = Object.keys(got).filter((n) => !got[n]);
+        const out = {
           ok: true,
           worker: "lyricalign-site",
-          admin_password: !!(env.ADMIN_PASSWORD || "").trim(),
-          session_secret: !!(env.ADMIN_SESSION_SECRET || "").trim(),
+          env: env.ENVIRONMENT || "production",
+          configured: got,
+          admin_password: got.ADMIN_PASSWORD,
+          session_secret: got.ADMIN_SESSION_SECRET,
           ticket_email: (env.TICKET_EMAIL || "").trim() || null,
           resend_key: k ? `${k.slice(0, 3)}…${k.length}` : null,
           mail_from: (env.MAIL_FROM || "").trim() || null,
           send_email_binding: !!env.EMAIL,
           d1: !!env.DB,
           r2: !!env.BUCKET,
-        });
+        };
+        if (missing.length) {
+          out.hint = `以下变量没有读到：${missing.join("、")}。` +
+            "在 Cloudflare → Worker → Settings → Variables and Secrets 里加完后，必须点页面底部的 Deploy 才会生效；" +
+            "另外明文 Variable 会在下次 wrangler deploy 时被覆盖，建议四项全用 Secret 类型。";
+        } else {
+          out.hint = "全部变量已就绪。";
+        }
+        return json(out);
       }
 
       // 新建工单
