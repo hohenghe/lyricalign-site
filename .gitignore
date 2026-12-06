@@ -6,3 +6,6 @@ dl/sha.txt
 node_modules/
 .wrangler/
 .dev.vars
+.tmp-smoke/
+scripts/__pycache__/
+*.pyc

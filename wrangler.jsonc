@@ -9,11 +9,19 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "html_handling": "none",
+    // 关键：带 Sec-Fetch-Mode: navigate 的浏览器导航请求会跳过 Worker 直接走
+    // not_found_handling，导致 /admin、/feedback 这类无扩展名入口 404。
+    // 把这些路径强制先交给 Worker。
+    "run_worker_first": ["/", "/admin", "/admin/api/*", "/feedback", "/ticket", "/api/*", "/dl/*"]
   },
 
   // 桶已建好（lyrics-dl），这里声明绑定，部署时自动挂上，
   // 不用再去 Dashboard 手动加。代码里读 env.BUCKET。
+  "d1_databases": [
+    { "binding": "DB", "database_name": "lyricalign-db", "database_id": "fa7d743a-50b4-40f4-853d-bd5c480b7a83" }
+  ],
   "r2_buckets": [
     { "binding": "BUCKET", "bucket_name": "lyrics-dl" }
   ]

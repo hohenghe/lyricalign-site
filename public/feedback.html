@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反馈 · LyricAlign</title>
+<meta name="description" content="给 LyricAlign 提建议或报问题，匿名提交，凭工单号随时查询回复。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=5">
+<style>
+  .wrap-narrow { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+  .card-pad { padding: 28px; }
+  @media (max-width: 640px) { .card-pad { padding: 20px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="4" stroke="#4f9cf9" stroke-width="1.6"/>
+        <path d="M7 10v4M10.5 7.5v9M14 9v6M17.5 11v2" stroke="#4f9cf9" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      LyricAlign
+    </a>
+    <nav class="nav">
+      <a href="index.html"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+      <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
+      <a href="feedback.html" class="on"><span class="zh">反馈</span><span class="en">Feedback</span></a>
+      <button class="lang" id="langBtn" type="button">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap-narrow">
+  <h1 style="font-size:30px;margin:0 0 10px"><span class="zh">反馈与建议</span><span class="en">Feedback</span></h1>
+  <p class="lede" style="margin-bottom:26px">
+    <span class="zh">不用注册。提交后会得到一个工单号，凭它随时回来查看回复。</span>
+    <span class="en">No account needed. You get a ticket number you can use to check replies any time.</span>
+  </p>
+
+  <div class="tabs">
+    <button type="button" class="on" data-tab="new"><span class="zh">提交反馈</span><span class="en">New ticket</span></button>
+    <button type="button" data-tab="lookup"><span class="zh">查询工单</span><span class="en">Check a ticket</span></button>
+  </div>
+
+  <!-- 提交 -->
+  <section id="pane-new" class="glass card-pad">
+    <form id="f" novalidate>
+      <div class="field">
+        <label><span class="zh">类型</span><span class="en">Type</span></label>
+        <div class="radios">
+          <label><input type="radio" name="kind" value="bug" checked><span class="zh">出问题了</span><span class="en">Bug</span></label>
+          <label><input type="radio" name="kind" value="idea"><span class="zh">功能建议</span><span class="en">Idea</span></label>
+          <label><input type="radio" name="kind" value="license"><span class="zh">授权 / 购买</span><span class="en">License</span></label>
+          <label><input type="radio" name="kind" value="other"><span class="zh">其他</span><span class="en">Other</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="subject"><span class="zh">标题</span><span class="en">Subject</span></label>
+        <input class="input" id="subject" name="subject" maxlength="120" required
+               placeholder="一句话说清是什么事">
+      </div>
+
+      <div class="field">
+        <label for="body"><span class="zh">内容</span><span class="en">Details</span></label>
+        <textarea class="textarea" id="body" name="body" maxlength="8000" required></textarea>
+        <div class="hint">
+          <span class="zh">越具体越好：什么歌、哪一步、看到什么提示。截图里的报错文字可以直接粘贴。</span>
+          <span class="en">The more specific the better: which song, which step, what message you saw.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="contact"><span class="zh">邮箱（可选）</span><span class="en">Email (optional)</span></label>
+        <input class="input" id="contact" name="contact" type="email" maxlength="120"
+               placeholder="you@example.com">
+        <div class="hint">
+          <span class="zh">留了邮箱我们会抄送一份回复；不留就只能用工单号回来查。</span>
+          <span class="en">Leave it and we'll email a copy. Otherwise come back with the ticket number.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="zh">附件（可选，仅限日志文本）</span><span class="en">Attachments (optional, text logs only)</span></label>
+        <div class="drop" id="drop" tabindex="0" role="button">
+          <span class="zh">点这里选文件，或把文件拖进来</span>
+          <span class="en">Click to choose files, or drop them here</span>
+          <div class="hint" style="margin-top:8px">
+            <span class="zh">.log .txt .json .csv .yaml .ini .conf .md，单个 ≤ 2 MB，最多 3 个</span>
+            <span class="en">.log .txt .json .csv .yaml .ini .conf .md — max 2 MB each, 3 files</span>
+          </div>
+        </div>
+        <input type="file" id="file" multiple accept=".log,.txt,.json,.jsonl,.csv,.tsv,.yaml,.yml,.ini,.cfg,.conf,.md" hidden>
+        <ul class="files" id="files"></ul>
+        <div class="hint">
+          <span class="zh">出于安全，程序、压缩包、图片、Office 文档一律拒收——只接受纯文本日志。</span>
+          <span class="en">Executables, archives, images and Office files are rejected — plain-text logs only.</span>
+        </div>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <div class="msg" id="msg"></div>
+
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-primary" id="submitBtn" type="submit">
+          <span class="zh">提交</span><span class="en">Send</span>
+        </button>
+        <span class="hint" style="margin:0">
+          <span class="zh">匿名提交，不记录 IP 原文（只存哈希用于限流）。</span>
+          <span class="en">Anonymous: raw IP is never stored, only a hash for rate limiting.</span>
+        </span>
+      </div>
+    </form>
+
+    <div id="done" style="display:none;margin-top:8px">
+      <p style="margin:0 0 10px"><span class="zh">已收到，工单号：</span><span class="en">Received. Your ticket number:</span></p>
+      <p class="ticket-id" id="tid">—</p>
+      <p class="hint" style="margin-top:10px">
+        <span class="zh">记下它，回来在「查询工单」里粘贴就能看回复。丢了就找不回来了。</span>
+        <span class="en">Save it — paste it into “Check a ticket” to see replies. It can't be recovered.</span>
+      </p>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn" type="button" id="copyBtn"><span class="zh">复制工单号</span><span class="en">Copy</span></button>
+        <a class="btn btn-ghost" id="viewBtn" href="#"><span class="zh">查看这个工单</span><span class="en">Open ticket</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 查询 -->
+  <section id="pane-lookup" class="glass card-pad" style="display:none">
+    <div class="field">
+      <label for="qid"><span class="zh">工单号</span><span class="en">Ticket number</span></label>
+      <input class="input" id="qid" placeholder="LA-261206-K7M2" autocomplete="off" spellcheck="false"
+             style="font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase">
+    </div>
+    <button class="btn btn-primary" id="lookBtn" type="button"><span class="zh">查询</span><span class="en">Look up</span></button>
+    <div class="msg" id="qmsg"></div>
+    <div id="qresult"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>© 2026 LyricAlign</span>
+    <span class="foot-links">
+      <a href="index.html"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+      <a href="docs.html"><span class="zh">文档</span><span class="en">Docs</span></a>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/feedback.js?v=3" defer></script>
+</body>
+</html>

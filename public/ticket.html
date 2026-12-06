@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工单 · LyricAlign</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=5">
+<style>.wrap-narrow{max-width:760px;margin:0 auto;padding:40px 24px 80px}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="4" stroke="#4f9cf9" stroke-width="1.6"/>
+        <path d="M7 10v4M10.5 7.5v9M14 9v6M17.5 11v2" stroke="#4f9cf9" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      LyricAlign
+    </a>
+    <nav class="nav">
+      <a href="index.html"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="download.html"><span class="zh">下载</span><span class="en">Download</span></a>
+      <a href="feedback.html"><span class="zh">反馈</span><span class="en">Feedback</span></a>
+      <button class="lang" id="langBtn" type="button">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap-narrow">
+  <p style="margin:0 0 6px"><a href="feedback.html" style="color:var(--dim2);font-size:13px;text-decoration:none">← <span class="zh">返回反馈</span><span class="en">Back to feedback</span></a></p>
+  <h1 style="font-size:26px;margin:0 0 18px"><span class="zh">工单详情</span><span class="en">Ticket</span></h1>
+  <div class="msg" id="msg"></div>
+  <div id="out"></div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in"><span>© 2026 LyricAlign</span></div>
+</footer>
+
+<script src="assets/ticket.js?v=3" defer></script>
+</body>
+</html>

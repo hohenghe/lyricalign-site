@@ -1,25 +1,42 @@
 /**
  * LyricAlign 站点 Worker。
  *
- * 结构：
- *   /dl/:file   → 从 R2 取安装包（私有桶，无密钥，支持 Range 断点续传）
- *   其他路径     → 交给静态资源绑定 ASSETS（public/ 目录）
- *
- * 为什么不用 Pages Functions 了：这个仓库在 Cloudflare 上被创建成
- * Worker 项目（部署命令 `wrangler deploy`），Pages 的 functions/ 目录
- * 在 Worker 里不生效，必须显式写成 Worker 代码。
+ *   /dl/:file            → R2 取安装包（私有桶，无密钥，支持 Range）
+ *   /api/tickets         → 新建工单（multipart，可带日志附件）
+ *   /api/ticket/:id      → 凭工单号查询
+ *   /api/ticket/:id/att/:i → 凭工单号取附件
+ *   /api/beacon          → 页面浏览量
+ *   /admin/api/*         → 管理端（Cookie 鉴权，密码在环境变量）
+ *   其他                  → 静态资源（public/）
  */
 
-const ALLOW = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(exe|7z|zip|msi|dmg|AppImage)$/;
+import { json, fail, esc, html, clientIp } from "./lib/util.js";
+import { bump, stats } from "./lib/metrics.js";
+import { createTicket, getTicket, KIND_ZH } from "./lib/tickets.js";
+import { attachmentHeaders } from "./lib/upload.js";
+import {
+  checkPassword,
+  issueToken,
+  verifyToken,
+  requireAdmin,
+  cookieHeader,
+  clearCookieHeader,
+  readCookie,
+} from "./lib/auth.js";
+
+const ALLOW_DL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(exe|7z|zip|msi|dmg|AppImage)$/;
+const TICKET_RE = /^LA-\d{6}-[A-Z0-9]{4}$/;
+
+/* ------------------------------ 安装包 ------------------------------ */
 
 function page(status, zh, en) {
-  return new Response(
+  return html(
     `<!doctype html><meta charset="utf-8"><title>LyricAlign</title>` +
       `<body style="font:16px/1.7 system-ui;background:#0f1115;color:#e6e9ee;padding:48px;max-width:680px;margin:auto">` +
       `<h1 style="font-size:20px">下载暂时不可用</h1><p>${zh}</p>` +
       `<p style="color:#98a2b3">${en}</p>` +
       `<p><a href="/download.html" style="color:#4f9cf9">← 返回下载页</a></p></body>`,
-    { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }
+    status
   );
 }
 
@@ -38,9 +55,7 @@ function fileHeaders(name, size, etag) {
 async function fromBucket(bucket, name, request) {
   const hasRange = Boolean(request.headers.get("range"));
   const obj = await bucket.get(name, hasRange ? { range: request.headers } : undefined);
-  if (!obj) {
-    return page(404, `安装包 <code>${name}</code> 在存储桶里找不到。`, `Installer <code>${name}</code> was not found in the bucket.`);
-  }
+  if (!obj) return page(404, `安装包 <code>${name}</code> 在存储桶里找不到。`, `Installer <code>${name}</code> was not found.`);
   if (obj.range) {
     const { offset, length } = obj.range;
     const h = fileHeaders(name, length, obj.httpEtag);
@@ -56,11 +71,7 @@ async function fromUrl(base, name) {
     headers: { "user-agent": "LyricAlign-Worker-Proxy" },
   });
   if (!upstream.ok) {
-    return page(
-      upstream.status === 404 ? 404 : 502,
-      `安装包 <code>${name}</code> 在存储桶里找不到。`,
-      `Installer <code>${name}</code> was not found in the bucket.`
-    );
+    return page(upstream.status === 404 ? 404 : 502, `安装包 <code>${name}</code> 找不到。`, `Installer <code>${name}</code> was not found.`);
   }
   const h = fileHeaders(name, upstream.headers.get("content-length"), upstream.headers.get("etag"));
   h.delete("set-cookie");
@@ -68,35 +79,202 @@ async function fromUrl(base, name) {
 }
 
 async function handleDownload(name, env, request) {
-  if (!ALLOW.test(name)) return page(400, "文件名不合法。", "Invalid file name.");
-
-  if (env.BUCKET && typeof env.BUCKET.get === "function") {
-    return fromBucket(env.BUCKET, name, request);
-  }
+  if (!ALLOW_DL.test(name)) return page(400, "文件名不合法。", "Invalid file name.");
+  if (env.BUCKET && typeof env.BUCKET.get === "function") return fromBucket(env.BUCKET, name, request);
   const base = (env.R2_BASE || "").replace(/\/+$/, "");
   if (!base) {
-    return page(
-      503,
-      "站点还没接对象存储：绑定 R2 桶（变量名 <code>BUCKET</code>）或设置环境变量 <code>R2_BASE</code>。",
-      "No storage attached yet: bind an R2 bucket named <code>BUCKET</code>, or set <code>R2_BASE</code>."
-    );
+    return page(503, "站点还没接对象存储：绑定 R2 桶（变量名 <code>BUCKET</code>）或设置 <code>R2_BASE</code>。", "No storage attached: bind an R2 bucket named BUCKET or set R2_BASE.");
   }
   return fromUrl(base, name);
 }
 
+/* ------------------------------ 管理端 ------------------------------ */
+
+async function adminApi(request, env, path, method) {
+  if (path === "/admin/api/login" && method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const verdict = await checkPassword(env, body.password);
+    if (verdict.reason === "unconfigured") {
+      return fail(503, "admin_unconfigured", "还没设置 ADMIN_PASSWORD 环境变量");
+    }
+    if (!verdict.ok) {
+      await bump(env, "login_fail");
+      return fail(401, "bad_password", "密码不对");
+    }
+    const token = await issueToken(env);
+    const secure = new URL(request.url).protocol === "https:";
+    return json({ ok: true }, 200, { "set-cookie": cookieHeader(token, { secure }) });
+  }
+
+  if (path === "/admin/api/logout" && method === "POST") {
+    const secure = new URL(request.url).protocol === "https:";
+    return json({ ok: true }, 200, { "set-cookie": clearCookieHeader({ secure }) });
+  }
+
+  // 以下都要登录
+  if (!(await requireAdmin(env, request))) return fail(401, "unauthorized", "请先登录");
+
+  if (path === "/admin/api/me") return json({ ok: true });
+
+  if (path === "/admin/api/stats") {
+    const url = new URL(request.url);
+    const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days") || 14)));
+    return json({ ok: true, ...(await stats(env, days)) });
+  }
+
+  if (path === "/admin/api/tickets") {
+    const url = new URL(request.url);
+    const status = url.searchParams.get("status") || "";
+    const q = (url.searchParams.get("q") || "").trim();
+    const page = Math.max(1, Number(url.searchParams.get("page") || 1));
+    const size = 20;
+    const where = [];
+    const args = [];
+    if (status && status !== "all") {
+      where.push("status = ?");
+      args.push(status);
+    }
+    if (q) {
+      where.push("(id LIKE ? OR subject LIKE ? OR body LIKE ?)");
+      const like = `%${q}%`;
+      args.push(like, like, like);
+    }
+    const cond = where.length ? "WHERE " + where.join(" AND ") : "";
+    const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM tickets ${cond}`).bind(...args).first();
+    const { results } = await env.DB.prepare(
+      `SELECT id, created_at, kind, subject, status, contact, attachments, app_version
+         FROM tickets ${cond} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+    )
+      .bind(...args, size, (page - 1) * size)
+      .all();
+    return json({
+      ok: true,
+      total: total?.n ?? 0,
+      page,
+      size,
+      items: (results || []).map((r) => ({
+        ...r,
+        kindZh: KIND_ZH[r.kind] || r.kind,
+        attachments: r.attachments ? JSON.parse(r.attachments) : [],
+      })),
+    });
+  }
+
+  const mDetail = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4})$/);
+  if (mDetail && method === "GET") {
+    const t = await getTicket(env, mDetail[1]);
+    if (!t) return fail(404, "not_found", "工单不存在");
+    return json({ ok: true, ticket: t });
+  }
+
+  const mReply = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4})\/reply$/);
+  if (mReply && method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const text = String(body.body || "").trim().slice(0, 8000);
+    if (text.length < 1) return fail(400, "empty", "回复不能为空");
+    const now = Date.now();
+    await env.DB.prepare(
+      `INSERT INTO ticket_replies (ticket_id, created_at, author, body) VALUES (?, ?, 'admin', ?)`
+    )
+      .bind(mReply[1], now, text)
+      .run();
+    await env.DB.prepare(`UPDATE tickets SET status = 'replied', updated_at = ? WHERE id = ?`)
+      .bind(now, mReply[1])
+      .run();
+    return json({ ok: true });
+  }
+
+  const mStatus = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4})\/status$/);
+  if (mStatus && method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const s = String(body.status || "");
+    if (!["open", "replied", "closed"].includes(s)) return fail(400, "bad_status", "状态不合法");
+    await env.DB.prepare(`UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?`)
+      .bind(s, Date.now(), mStatus[1])
+      .run();
+    return json({ ok: true });
+  }
+
+  return fail(404, "no_route", "没有这个接口");
+}
+
+/* ------------------------------ 主路由 ------------------------------ */
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const m = url.pathname.match(/^\/dl\/([^/]+)$/);
-    if (m) {
-      const name = decodeURIComponent(m[1]);
-      if (request.method === "HEAD") {
-        const r = await handleDownload(name, env, request);
-        return new Response(null, { status: r.status, headers: r.headers });
+    const path = url.pathname;
+    const method = request.method;
+
+    try {
+      // 安装包
+      const dl = path.match(/^\/dl\/([^/]+)$/);
+      if (dl) {
+        const name = decodeURIComponent(dl[1]);
+        if (method === "HEAD") {
+          const r = await handleDownload(name, env, request);
+          return new Response(null, { status: r.status, headers: r.headers });
+        }
+        if (method !== "GET") return new Response("Method Not Allowed", { status: 405 });
+        if (ALLOW_DL.test(name)) await bump(env, "dl", name);
+        return handleDownload(name, env, request);
       }
-      if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405 });
-      return handleDownload(name, env, request);
+
+      // 新建工单
+      if (path === "/api/tickets" && method === "POST") {
+        const r = await createTicket(env, request);
+        if (r.status === 201 && r.body.ok) await bump(env, "ticket", "-");
+        return json(r.body, r.status);
+      }
+
+      // 查询工单
+      const mTicket = path.match(/^\/api\/ticket\/([^/]+)$/);
+      if (mTicket && method === "GET") {
+        const id = mTicket[1].toUpperCase();
+        if (!TICKET_RE.test(id)) return fail(400, "bad_id", "工单号格式不对");
+        const t = await getTicket(env, id);
+        if (!t) return fail(404, "not_found", "没有这个工单，检查一下工单号");
+        delete t.contact;
+        return json({ ok: true, ticket: t });
+      }
+
+      // 取附件（凭工单号）
+      const mAtt = path.match(/^\/api\/ticket\/([^/]+)\/att\/(\d+)$/);
+      if (mAtt && method === "GET") {
+        const id = mAtt[1].toUpperCase();
+        if (!TICKET_RE.test(id)) return fail(400, "bad_id", "工单号格式不对");
+        const t = await getTicket(env, id, { withReplies: false });
+        if (!t) return fail(404, "not_found", "工单不存在");
+        const item = t.attachments[Number(mAtt[2])];
+        if (!item) return fail(404, "no_file", "没有这个附件");
+        const obj = await env.BUCKET.get(item.key);
+        if (!obj) return fail(404, "no_file", "附件已被清理");
+        return new Response(obj.body, { status: 200, headers: attachmentHeaders(item.name) });
+      }
+
+      // 页面浏览
+      if (path === "/api/beacon" && method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const p = String(body.path || "/").slice(0, 120);
+        await bump(env, "pv", p);
+        return json({ ok: true });
+      }
+
+      // 管理端
+      if (path.startsWith("/admin/api/")) {
+        return await adminApi(request, env, path, method);
+      }
+
+      // 友好的无扩展名入口
+      const alias = { "/": "/index.html", "/admin": "/admin.html", "/admin/": "/admin.html", "/feedback": "/feedback.html", "/ticket": "/ticket.html" };
+      if (alias[path]) {
+        return env.ASSETS.fetch(new Request(new URL(alias[path], url.origin), request));
+      }
+
+      return env.ASSETS.fetch(request);
+    } catch (e) {
+      console.error("worker error", e);
+      return fail(500, "internal", "服务器出错了，请稍后再试");
     }
-    return env.ASSETS.fetch(request);
   },
 };

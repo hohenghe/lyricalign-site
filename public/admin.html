@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后台 · LyricAlign</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=5">
+<style>
+  body { min-height: 100vh; }
+  .adm { max-width: 1180px; margin: 0 auto; padding: 26px 24px 70px; }
+  .adm-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+  .adm-head h1 { font-size: 20px; margin: 0; }
+  .seg { display:flex; gap:4px; background: rgba(255,255,255,.03); border:1px solid var(--border); border-radius:10px; padding:4px; }
+  .seg button { padding:7px 14px; border:0; border-radius:7px; background:transparent; color:var(--dim); font:inherit; font-size:13px; cursor:pointer; }
+  .seg button.on { background: rgba(79,156,249,.16); color: var(--text); }
+  .split { display:grid; grid-template-columns: 1fr 420px; gap:18px; align-items:start; }
+  @media (max-width: 1000px) { .split { grid-template-columns: 1fr; } }
+  .list-item { padding:13px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; cursor:pointer; transition:border-color .12s,background .12s; }
+  .list-item:hover { border-color: rgba(79,156,249,.5); background: rgba(79,156,249,.05); }
+  .list-item.on { border-color: var(--accent); background: rgba(79,156,249,.09); }
+  .li-top { display:flex; justify-content:space-between; gap:10px; align-items:baseline; margin-bottom:4px; }
+  .li-id { font-family: var(--mono); font-size: 12px; color: var(--dim2); }
+  .li-sub { font-size: 14px; line-height:1.45; }
+  .li-meta { font-size: 12px; color: var(--dim2); margin-top:5px; display:flex; gap:10px; flex-wrap:wrap; }
+  .detail { position: sticky; top: 20px; }
+  .dlg-body { white-space: pre-wrap; font-size: 14px; line-height: 1.75; max-height: 320px; overflow:auto; }
+  .login-box { max-width: 380px; margin: 12vh auto 0; }
+  #app { display:none; }
+  .row-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .chart { display:flex; align-items:flex-end; gap:6px; height:140px; margin:14px 0 6px; overflow-x:auto; }
+  .chart .col { flex:0 0 auto; width:44px; background: linear-gradient(180deg, var(--accent), rgba(79,156,249,.25)); border-radius:4px 4px 0 0; min-height:3px; position:relative; }
+  .chart .col span { position:absolute; bottom:-20px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--dim2); white-space:nowrap; }
+  .chart-wrap { margin-bottom: 30px; }
+</style>
+</head>
+<body>
+<div class="adm">
+  <div class="adm-head">
+    <h1><span class="zh">LyricAlign 后台</span><span class="en">LyricAlign admin</span></h1>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="who" style="font-size:12px;color:var(--dim2)"></span>
+      <button class="btn" id="logoutBtn" style="display:none" type="button">退出</button>
+    </div>
+  </div>
+
+  <!-- 登录 -->
+  <div class="login-box glass" id="loginBox" style="padding:26px">
+    <div class="field">
+      <label for="pw"><span class="zh">管理密码</span><span class="en">Admin password</span></label>
+      <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+      <div class="hint"><span class="zh">密码存在 Cloudflare 的环境变量 ADMIN_PASSWORD 里，不写在代码中。</span>
+      <span class="en">Stored as the Cloudflare variable ADMIN_PASSWORD — never in code.</span></div>
+    </div>
+    <div class="msg" id="lmsg"></div>
+    <button class="btn btn-primary" id="loginBtn" type="button"><span class="zh">登录</span><span class="en">Sign in</span></button>
+  </div>
+
+  <!-- 主体 -->
+  <div id="app">
+    <div class="seg" style="margin-bottom:18px">
+      <button type="button" class="on" data-view="tickets"><span class="zh">工单</span><span class="en">Tickets</span></button>
+      <button type="button" data-view="stats"><span class="zh">流量与下载</span><span class="en">Traffic</span></button>
+    </div>
+
+    <section id="view-tickets">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <select class="select" id="fStatus" style="width:150px">
+          <option value="all">全部状态</option>
+          <option value="open">处理中</option>
+          <option value="replied">已回复</option>
+          <option value="closed">已关闭</option>
+        </select>
+        <input class="input" id="fq" placeholder="搜工单号 / 标题 / 正文" style="flex:1;min-width:200px">
+        <button class="btn" id="searchBtn" type="button">搜索</button>
+      </div>
+      <div class="split">
+        <div>
+          <p id="listMeta" style="font-size:12px;color:var(--dim2);margin:0 0 10px"></p>
+          <div id="list"></div>
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="btn" id="prevBtn" type="button">上一页</button>
+            <button class="btn" id="nextBtn" type="button">下一页</button>
+          </div>
+        </div>
+        <aside class="detail" id="detail"><p style="color:var(--dim2);font-size:14px">← 选一个工单</p></aside>
+      </div>
+    </section>
+
+    <section id="view-stats" style="display:none">
+      <div class="stat-grid" id="statsCards"></div>
+      <div class="glass" style="padding:22px" class="chart-wrap">
+        <h3 style="font-size:14px;margin:0 0 8px">最近 14 天</h3>
+        <div class="chart" id="chart"></div>
+        <div style="height:24px"></div>
+      </div>
+      <div class="split" style="margin-top:18px">
+        <div class="glass" style="padding:22px"><h3 style="font-size:14px;margin:0 0 10px">下载排行</h3><table class="tbl" id="tblDl"></table></div>
+        <div class="glass" style="padding:22px"><h3 style="font-size:14px;margin:0 0 10px">页面访问</h3><table class="tbl" id="tblPv"></table></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="assets/admin.js?v=4" defer></script>
+</body>
+</html>
