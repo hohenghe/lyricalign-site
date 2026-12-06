@@ -66,15 +66,15 @@
           <span class="zh">安装包 <b id="winName">LyricAlign-Setup-0.2.2.exe</b>，约 <b id="winSize">27.4 MB</b>。</span>
           <span class="en">Installer <b id="winName2">LyricAlign-Setup-0.2.2.exe</b>, about <b id="winSize2">27.4 MB</b>.</span>
         </p>
-        <a class="btn btn-primary wide" id="dlBtn" href="#" aria-disabled="true">
+        <a class="btn btn-primary wide" id="dlBtn" href="dl/LyricAlign-Setup-0.2.2.exe" download>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span class="zh">下载安装包 (.exe)</span><span class="en">Download installer (.exe)</span>
         </a>
       <p class="plat-note" id="dlPending" hidden style="margin:10px 0 0">
-        <span class="zh">安装包托管在 Cloudflare R2，公开域名填进 <code>versions.json</code> 的 <code>dl_base</code> 后即可下载。</span>
-        <span class="en">The installer is hosted on Cloudflare R2. Fill the public domain into <code>dl_base</code> in <code>versions.json</code> to enable downloads.</span>
+        <span class="zh">安装包由本站代理到对象存储，下载地址不会暴露存储域名。</span>
+        <span class="en">Downloads are proxied through this site, so the storage domain is never exposed.</span>
       </p>
         <a class="btn btn-ghost wide" href="dl/sha.txt" download>SHA-256</a>
       </div>

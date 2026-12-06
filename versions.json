@@ -1,5 +1,5 @@
 {
-  "dl_base": "https://REPLACE-WITH-YOUR-R2-PUBLIC-DOMAIN",
+  "dl_base": "dl",
   "version": "v0.2.2",
   "file": "LyricAlign-Setup-0.2.2.exe",
   "size": 28729968,
