@@ -10,13 +10,11 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page"
-  }
+  },
 
-  // 第一次部署时先不要打开下面这段：桶还不存在会让 deploy 失败。
-  // 建好桶（wrangler r2 bucket create lyricalign-dl）后取消注释再推一次，
-  // 或者干脆在 Dashboard → Worker → Settings → Bindings 里手加。
-  //
-  // "r2_buckets": [
-  //   { "binding": "BUCKET", "bucket_name": "lyricalign-dl" }
-  // ]
+  // 桶已建好（lyrics-dl），这里声明绑定，部署时自动挂上，
+  // 不用再去 Dashboard 手动加。代码里读 env.BUCKET。
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "lyrics-dl" }
+  ]
 }
