@@ -358,3 +358,36 @@ table.tbl tr:hover td { background: rgba(255,255,255,.02); }
 /* 管理端/反馈页里的 section 不是 landing 段落，去掉首页那套大留白 */
 .adm section { padding: 0; }
 .adm section + section { border-top: 0; }
+
+/* ---------- 支持格式 ---------- */
+.fmt-dsd{
+  display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center;
+  padding:30px 32px;border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(79,156,249,.14),rgba(160,107,255,.10) 55%,transparent 85%);
+  border:1px solid rgba(79,156,249,.28);margin-bottom:26px;
+}
+.fmt-dsd h3{margin:0 0 10px;font-size:22px;letter-spacing:-.01em}
+.fmt-dsd p{margin:0 0 14px;color:var(--dim);font-size:15px;line-height:1.75}
+.fmt-dsd .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{
+  font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;
+  padding:6px 9px;border-radius:6px;color:var(--accent);
+  background:rgba(79,156,249,.12);border:1px solid rgba(79,156,249,.30);
+}
+.chip.ok{color:var(--ok);background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.30)}
+.fmt-flow{font:12.5px/2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim2);
+  background:rgba(0,0,0,.28);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.fmt-flow b{color:var(--text);font-weight:600}
+.fmt-flow .arw{color:var(--accent);padding:0 4px}
+.fmt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fmt-card{
+  padding:16px 16px 14px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface);
+}
+.fmt-card .ext{font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
+.fmt-card .kind{font-size:12px;color:var(--dim2);margin-top:6px}
+.fmt-card .res{font-size:12px;color:var(--ok);margin-top:9px;display:flex;align-items:center;gap:5px}
+@media (max-width:900px){
+  .fmt-dsd{grid-template-columns:1fr;padding:24px}
+  .fmt-grid{grid-template-columns:repeat(2,1fr)}
+}
