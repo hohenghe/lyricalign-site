@@ -4,6 +4,11 @@
   "compatibility_date": "2026-12-06",
   "main": "src/index.js",
 
+  // 关键：不加这个，每次 wrangler deploy 都会把 Dashboard 里设置的
+  // Variables / Secrets 全部清空（wrangler 默认 keep_vars=false）。
+  // ADMIN_PASSWORD / TICKET_EMAIL / RESEND_API_KEY 就是这么丢的。
+  "keep_vars": true,
+
   // public/ 里的静态文件（HTML/CSS/JS/图片）由 ASSETS 绑定直出；
   // _headers 与 404.html 也在这个目录里。
   "assets": {
