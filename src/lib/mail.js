@@ -26,9 +26,30 @@ export async function sendMail(env, { subject, text }) {
         body: JSON.stringify({ from, to: [to], subject, text }),
       });
       if (r.ok) return { ok: true, via: "resend" };
-      const detail = (await r.text().catch(() => "")).slice(0, 300);
-      console.error("resend failed", r.status, detail);
-      return { ok: false, reason: `resend_${r.status}`, detail };
+      const raw = (await r.text().catch(() => "")).slice(0, 600);
+      console.error("resend failed", r.status, raw);
+
+      // 最常见的一种：onboarding@resend.dev 只能发给 Resend 账号的注册邮箱
+      if (r.status === 403 && /testing domain restriction|only send to your own/i.test(raw)) {
+        return {
+          ok: false,
+          reason: "resend_test_domain",
+          detail:
+            "Resend 的测试域名 onboarding@resend.dev 只能发给「注册 Resend 时用的那个邮箱」。",
+          hint:
+            "两个办法：① 把 TICKET_EMAIL 改成你注册 Resend 用的邮箱，立刻可收；" +
+            "② 在 Resend 里验证一个你自己的域名，然后把 MAIL_FROM 设为 no-reply@你的域名，就能发给任意收件人。",
+        };
+      }
+      if (r.status === 401 || r.status === 403) {
+        return {
+          ok: false,
+          reason: `resend_${r.status}`,
+          detail: raw,
+          hint: "API Key 无效或权限不足（需要在 Resend 里创建 Full access 的 key）。",
+        };
+      }
+      return { ok: false, reason: `resend_${r.status}`, detail: raw };
     } catch (e) {
       console.error("resend error", e);
       return { ok: false, reason: "resend_error", detail: String(e).slice(0, 200) };
