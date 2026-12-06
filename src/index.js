@@ -25,7 +25,7 @@ import {
 } from "./lib/auth.js";
 
 const ALLOW_DL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(exe|7z|zip|msi|dmg|AppImage)$/;
-const TICKET_RE = /^LA-\d{6}-[A-Z0-9]{4}$/;
+const TICKET_RE = /^LA-\d{6}-[A-Z0-9]{4,8}$/;
 
 /* ------------------------------ 安装包 ------------------------------ */
 
@@ -160,14 +160,14 @@ async function adminApi(request, env, path, method) {
     });
   }
 
-  const mDetail = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4})$/);
+  const mDetail = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4,8})$/);
   if (mDetail && method === "GET") {
     const t = await getTicket(env, mDetail[1]);
     if (!t) return fail(404, "not_found", "工单不存在");
     return json({ ok: true, ticket: t });
   }
 
-  const mReply = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4})\/reply$/);
+  const mReply = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4,8})\/reply$/);
   if (mReply && method === "POST") {
     const body = await request.json().catch(() => ({}));
     const text = String(body.body || "").trim().slice(0, 8000);
@@ -184,7 +184,7 @@ async function adminApi(request, env, path, method) {
     return json({ ok: true });
   }
 
-  const mStatus = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4})\/status$/);
+  const mStatus = path.match(/^\/admin\/api\/ticket\/(LA-\d{6}-[A-Z0-9]{4,8})\/status$/);
   if (mStatus && method === "POST") {
     const body = await request.json().catch(() => ({}));
     const s = String(body.status || "");

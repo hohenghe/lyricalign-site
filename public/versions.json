@@ -1,12 +1,21 @@
 {
   "dl_base": "dl",
-  "version": "v0.2.2",
-  "file": "LyricAlign-Setup-0.2.2.exe",
-  "size": 28729968,
+  "version": "v0.2.3",
+  "file": "LyricAlign-Setup-0.2.3.exe",
+  "size": 28735571,
   "date": "2026-12-06",
-  "sha256": "849e911b65f219d59414ff0c21836c4c465ed5d6149a45231218b11a2b1e7f52",
+  "sha256": "19027487c8db49d442603da1d0b9dc395e04b71231ee650b48d1f698c62fb363",
   "platform": "windows-x64",
   "all": [
+    {
+      "version": "v0.2.3",
+      "date": "2026-12-06",
+      "file": "LyricAlign-Setup-0.2.3.exe",
+      "size": 28735571,
+      "sha256": "19027487c8db49d442603da1d0b9dc395e04b71231ee650b48d1f698c62fb363",
+      "platform": "windows-x64",
+      "notes": "应用内反馈（工单号当场生成）、修复窗口白边与拖动/最大化"
+    },
     {
       "version": "v0.2.2",
       "file": "LyricAlign-Setup-0.2.2.exe",

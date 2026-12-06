@@ -1,4 +1,6 @@
-import { ticketId, clampText, scrub, sha256Hex, clientIp } from "./util.js";
+import { ticketId, clampText, scrub, sha256Hex, clientIp, looksMojibake } from "./util.js";
+import { secretOf } from "./auth.js";
+import { sendMail } from "./mail.js";
 import { inspectFile, putAttachment, MAX_FILES, MAX_TOTAL_BYTES } from "./upload.js";
 
 const KINDS = new Set(["bug", "idea", "license", "other"]);
@@ -40,7 +42,7 @@ export async function createTicket(env, request) {
 
   // honeypot：真人看不到这个字段
   if (String(fields.website || "").trim()) {
-    return { status: 201, body: { ok: true, id: ticketId(), shadow: true } };
+    return { status: 201, body: { ok: true, id: await ticketId(secretOf(env)), shadow: true } };
   }
 
   const kind = String(fields.kind || "other");
@@ -55,6 +57,18 @@ export async function createTicket(env, request) {
   }
   if (body.length < 10) {
     return { status: 400, body: { ok: false, code: "body_short", message: "内容至少 10 个字" } };
+  }
+  // 挡住「已经被写坏」的文本：Windows 终端按 GBK 传参、或某处按 Latin-1 解码过，
+  // 存进库里就变成一串 �。宁可拒收让用户用浏览器重发，也不要留一条谁都读不懂的工单。
+  if (looksMojibake(subject) || looksMojibake(body)) {
+    return {
+      status: 400,
+      body: {
+        ok: false,
+        code: "bad_encoding",
+        message: "内容里出现了乱码字符（� 或 Ã Â 这类），通常是终端或剪贴板编码不对。请在浏览器里重新提交，或把文字先粘到记事本再复制过来。",
+      },
+    };
   }
   if (files.length > MAX_FILES) {
     return { status: 400, body: { ok: false, code: "too_many_files", message: `最多 ${MAX_FILES} 个附件` } };
@@ -93,7 +107,7 @@ export async function createTicket(env, request) {
     prepared.push({ name: f.name, bytes: new Uint8Array(buf) });
   }
 
-  const id = ticketId();
+  const id = await ticketId(secretOf(env));
   const now = Date.now();
   let context = "";
   if (fields.context) {
@@ -133,7 +147,7 @@ export async function createTicket(env, request) {
 
 /** 发邮件到站长邮箱。没配 EMAIL binding 就静默跳过，绝不影响建单。 */
 async function notify(env, t) {
-  if (!env.EMAIL || !env.TICKET_EMAIL) return;
+  if (!env.TICKET_EMAIL) return;
   const lines = [
     `工单号：${t.id}`,
     `类型：${KIND_ZH[t.kind] || t.kind}`,
@@ -149,15 +163,12 @@ async function notify(env, t) {
     "",
     "在 /admin 里回复。",
   ];
-  try {
-    await env.EMAIL.send({
-      to: env.TICKET_EMAIL,
-      from: env.MAIL_FROM || "tickets@lyricalign.com",
-      subject: `[LyricAlign] ${KIND_ZH[t.kind] || t.kind} · ${t.subject} · ${t.id}`,
-      text: lines.join("\n"),
-    });
-  } catch (e) {
-    console.error("mail failed", e);
+  const res = await sendMail(env, {
+    subject: `[LyricAlign] ${KIND_ZH[t.kind] || t.kind} · ${t.subject} · ${t.id}`,
+    text: lines.join("\n"),
+  });
+  if (!res.ok && res.reason !== "unconfigured" && res.reason !== "no_recipient") {
+    console.error("notify skipped:", res.reason, res.detail || "");
   }
 }
 

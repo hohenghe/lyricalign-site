@@ -51,17 +51,53 @@ export function safeEqual(a, b) {
 
 const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // 去掉易混的 0/O/1/I
 
-export function ticketId(now = Date.now()) {
+// 工单号：LA-<yymmdd>-<5 位 base32>。
+// 尾巴不是纯随机数，而是 HMAC(派生自 ADMIN_SESSION_SECRET 的子密钥, 随机 nonce)，
+// 这样外人拿不到 secret 就无法推测别人的工单号；同时因为 nonce 每次都是新的，
+// 同一秒并发建单也不会撞号。没配 secret 时退化为纯随机（仍然可用，只是可预测性略高）。
+export async function ticketId(secret = "", now = Date.now()) {
   const d = new Date(now);
   const ymd =
     String(d.getUTCFullYear()).slice(2) +
     String(d.getUTCMonth() + 1).padStart(2, "0") +
     String(d.getUTCDate()).padStart(2, "0");
-  const buf = new Uint8Array(4);
-  crypto.getRandomValues(buf);
-  let tail = "";
-  for (let i = 0; i < 4; i++) tail += ALPHABET[buf[i] % ALPHABET.length];
-  return `LA-${ymd}-${tail}`;
+  const nonce = crypto.getRandomValues(new Uint8Array(16));
+  let src = nonce;
+  if (secret) {
+    const base = await crypto.subtle.importKey(
+      "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    );
+    // 派生一把只用于工单号的子密钥，别和会话签名共用同一份密钥
+    const sub = new Uint8Array(await crypto.subtle.sign("HMAC", base, enc.encode("lyricalign:ticket-id:v1")));
+    const key = await crypto.subtle.importKey("raw", sub, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    src = new Uint8Array(await crypto.subtle.sign("HMAC", key, nonce));
+  }
+  return `LA-${ymd}-${base32(src, 5)}`;
+}
+
+function base32(bytes, len) {
+  let val = 0, bits = 0, out = "";
+  for (const b of bytes) {
+    val = (val << 8) | b;
+    bits += 8;
+    while (bits >= 5) {
+      bits -= 5;
+      out += ALPHABET[(val >>> bits) & 31];
+      if (out.length >= len) return out;
+    }
+  }
+  return out;
+}
+
+// 判断一段文本是不是「已经被写坏了的」UTF-8。
+// 典型来源：Windows 终端把中文按 GBK 塞进 ANSI 参数、或某处按 Latin-1 解码过。
+// 特征：出现替换字符 U+FFFD，或者混进 Ã Â Ð Ñ å 之类拉丁补充字母却没有一个汉字。
+export function looksMojibake(s = "") {
+  if (!s) return false;
+  if (s.includes("\uFFFD")) return true;
+  const latin = (s.match(/[\u00C0-\u00FF]/g) || []).length;
+  const cjk = (s.match(/[\u4E00-\u9FFF]/g) || []).length;
+  return latin >= 2 && cjk === 0;
 }
 
 export function dayKey(now = Date.now()) {
