@@ -1,16 +1,13 @@
 /**
- * /dl/:file —— 把 R2 里的安装包代理出去。
+ * LyricAlign 站点 Worker。
  *
- * 两条路，按优先级：
- *   1) R2 binding（推荐）：Pages → Settings → Functions → R2 bucket bindings
- *      绑定变量名 BUCKET。桶可以是**私有**的，代码里没有任何密钥，
- *      而且走的是 Cloudflare 内部通道，比绕公网快。
- *   2) 公开域名兜底：环境变量 R2_BASE = https://dl.example.com
- *      适合桶已经开了公开访问、又不想配 binding 的情况。
+ * 结构：
+ *   /dl/:file   → 从 R2 取安装包（私有桶，无密钥，支持 Range 断点续传）
+ *   其他路径     → 交给静态资源绑定 ASSETS（public/ 目录）
  *
- * 两种方式都不需要在网页/前端放任何 API Key。上传安装包时才需要凭据
- * （wrangler login，或 S3 的 Access Key），那是在你自己机器上跑的，
- * 不会进仓库、也不会进浏览器。
+ * 为什么不用 Pages Functions 了：这个仓库在 Cloudflare 上被创建成
+ * Worker 项目（部署命令 `wrangler deploy`），Pages 的 functions/ 目录
+ * 在 Worker 里不生效，必须显式写成 Worker 代码。
  */
 
 const ALLOW = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(exe|7z|zip|msi|dmg|AppImage)$/;
@@ -26,7 +23,7 @@ function page(status, zh, en) {
   );
 }
 
-function baseHeaders(name, size, etag) {
+function fileHeaders(name, size, etag) {
   const h = new Headers();
   h.set("content-type", "application/octet-stream");
   h.set("content-disposition", `attachment; filename="${name}"`);
@@ -38,26 +35,25 @@ function baseHeaders(name, size, etag) {
   return h;
 }
 
-/** R2 binding：私有桶也能用，无密钥，支持 Range。 */
 async function fromBucket(bucket, name, request) {
   const hasRange = Boolean(request.headers.get("range"));
   const obj = await bucket.get(name, hasRange ? { range: request.headers } : undefined);
-  if (!obj) return page(404, `安装包 <code>${name}</code> 在存储桶里找不到。`, `Installer <code>${name}</code> was not found in the bucket.`);
-
+  if (!obj) {
+    return page(404, `安装包 <code>${name}</code> 在存储桶里找不到。`, `Installer <code>${name}</code> was not found in the bucket.`);
+  }
   if (obj.range) {
     const { offset, length } = obj.range;
-    const h = baseHeaders(name, length, obj.httpEtag);
+    const h = fileHeaders(name, length, obj.httpEtag);
     h.set("content-range", `bytes ${offset}-${offset + length - 1}/${obj.size}`);
     return new Response(obj.body, { status: 206, headers: h });
   }
-  return new Response(obj.body, { status: 200, headers: baseHeaders(name, obj.size, obj.httpEtag) });
+  return new Response(obj.body, { status: 200, headers: fileHeaders(name, obj.size, obj.httpEtag) });
 }
 
-/** 公开域名兜底：匿名 GET，不需要任何密钥。 */
-async function fromUrl(base, name, request) {
+async function fromUrl(base, name) {
   const upstream = await fetch(base + "/" + name, {
     cf: { cacheEverything: true, cacheTtl: 31536000 },
-    headers: { "user-agent": "LyricAlign-Pages-Proxy" },
+    headers: { "user-agent": "LyricAlign-Worker-Proxy" },
   });
   if (!upstream.ok) {
     return page(
@@ -66,19 +62,17 @@ async function fromUrl(base, name, request) {
       `Installer <code>${name}</code> was not found in the bucket.`
     );
   }
-  const h = baseHeaders(name, upstream.headers.get("content-length"), upstream.headers.get("etag"));
+  const h = fileHeaders(name, upstream.headers.get("content-length"), upstream.headers.get("etag"));
   h.delete("set-cookie");
   return new Response(upstream.body, { status: 200, headers: h });
 }
 
-export async function onRequestGet({ params, env, request }) {
-  const name = String(params.file || "");
+async function handleDownload(name, env, request) {
   if (!ALLOW.test(name)) return page(400, "文件名不合法。", "Invalid file name.");
 
   if (env.BUCKET && typeof env.BUCKET.get === "function") {
     return fromBucket(env.BUCKET, name, request);
   }
-
   const base = (env.R2_BASE || "").replace(/\/+$/, "");
   if (!base) {
     return page(
@@ -87,10 +81,22 @@ export async function onRequestGet({ params, env, request }) {
       "No storage attached yet: bind an R2 bucket named <code>BUCKET</code>, or set <code>R2_BASE</code>."
     );
   }
-  return fromUrl(base, name, request);
+  return fromUrl(base, name);
 }
 
-export async function onRequestHead(args) {
-  const r = await onRequestGet(args);
-  return new Response(null, { status: r.status, headers: r.headers });
-}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const m = url.pathname.match(/^\/dl\/([^/]+)$/);
+    if (m) {
+      const name = decodeURIComponent(m[1]);
+      if (request.method === "HEAD") {
+        const r = await handleDownload(name, env, request);
+        return new Response(null, { status: r.status, headers: r.headers });
+      }
+      if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405 });
+      return handleDownload(name, env, request);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};

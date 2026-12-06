@@ -3,3 +3,6 @@ dl/*.exe
 dl/*.7z
 dl/*.zip
 dl/sha.txt
+node_modules/
+.wrangler/
+.dev.vars
