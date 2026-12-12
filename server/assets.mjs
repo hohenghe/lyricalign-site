@@ -42,8 +42,59 @@ const NOT_FOUND_PAGE = `<!doctype html><meta charset="utf-8"><title>页面不存
 <p style="color:#6e6e73">地址可能打错了，或者这个文件已经换了位置。</p>
 <p><a href="/" style="color:#0066cc">← 回首页</a> &nbsp; <a href="/docs.html" style="color:#0066cc">看文档</a></p>`;
 
+/**
+ * 解析 public/_headers（Cloudflare 的格式）：
+ *
+ *   /*
+ *     X-Frame-Options: SAMEORIGIN
+ *   /assets/*
+ *     Cache-Control: public, max-age=604800
+ *
+ * Cloudflare 的 ASSETS 绑定会自动应用这个文件，Node 侧之前完全不认，
+ * 于是 XFO / Referrer-Policy / Permissions-Policy 只活在备份站上。
+ */
+function loadHeaderRules(root) {
+  try {
+    const text = fs.readFileSync(path.join(root, "_headers"), "utf8");
+    const rules = [];
+    let cur = null;
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim() || line.trim().startsWith("#")) continue;
+      if (!/^\s/.test(line)) {
+        cur = { pattern: line.trim(), headers: [] };
+        rules.push(cur);
+      } else if (cur) {
+        const i = line.indexOf(":");
+        if (i > 0) cur.headers.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]);
+      }
+    }
+    return rules;
+  } catch {
+    return [];
+  }
+}
+
+function matchHeaderRule(pattern, pathname) {
+  if (pattern === "/*") return true;
+  if (pattern.endsWith("/*")) return pathname.startsWith(pattern.slice(0, -1));
+  return pattern === pathname;
+}
+
+function applyHeaderRules(headers, pathname, rules) {
+  for (const rule of rules) {
+    if (!matchHeaderRule(rule.pattern, pathname)) continue;
+    for (const [k, v] of rule.headers) {
+      const lk = k.toLowerCase();
+      // body 长度与类型由服务自己算，不能被配置文件覆盖
+      if (lk === "content-length" || lk === "content-type") continue;
+      headers[lk] = v;
+    }
+  }
+}
+
 export function makeAssets(rootDir) {
   const root = path.resolve(rootDir);
+  const headerRules = loadHeaderRules(root);
 
   async function resolveFile(pathname) {
     // 解码 + 归一化；任何越界都当成不存在
@@ -108,6 +159,7 @@ export function makeAssets(rootDir) {
       "x-content-type-options": "nosniff",
       "cache-control": ext === ".html" ? "public, max-age=0, must-revalidate" : "public, max-age=600",
     };
+    applyHeaderRules(base, new URL(request.url).pathname, headerRules);
 
     const inm = request.headers.get("if-none-match");
     if (inm && inm === etag) {

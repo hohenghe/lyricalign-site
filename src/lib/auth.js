@@ -48,7 +48,15 @@ export function readCookie(request, name = COOKIE) {
   const raw = request.headers.get("cookie") || "";
   for (const part of raw.split(";")) {
     const [k, ...v] = part.trim().split("=");
-    if (k === name) return decodeURIComponent(v.join("="));
+    if (k === name) {
+      // 恶意 Cookie（比如单独的 %）会让 decodeURIComponent 抛错，
+      // 不能让它变成 500——当成「没登录」就好。
+      try {
+        return decodeURIComponent(v.join("="));
+      } catch {
+        return "";
+      }
+    }
   }
   return "";
 }

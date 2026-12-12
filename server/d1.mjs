@@ -144,6 +144,14 @@ CREATE TABLE IF NOT EXISTS attachments (
   name         TEXT NOT NULL,
   content_type TEXT
 );
+
+CREATE TABLE IF NOT EXISTS rate_events (
+  bucket TEXT   NOT NULL,
+  key    TEXT   NOT NULL,
+  at     BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rate_events_key ON rate_events (bucket, key, at);
+CREATE INDEX IF NOT EXISTS idx_rate_events_at  ON rate_events (at);
 `;
 
 let pool = null;

@@ -7,8 +7,8 @@ export function json(data, status = 200, extra = {}) {
   });
 }
 
-export function fail(status, code, message) {
-  return json({ ok: false, code, message }, status);
+export function fail(status, code, message, extra = {}) {
+  return json({ ok: false, code, message }, status, extra);
 }
 
 export function html(body, status = 200) {
@@ -51,10 +51,11 @@ export function safeEqual(a, b) {
 
 const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // 去掉易混的 0/O/1/I
 
-// 工单号：LA-<yymmdd>-<5 位 base32>。
+// 工单号：LA-<yymmdd>-<8 位 base32>（40 bit）。
 // 尾巴不是纯随机数，而是 HMAC(派生自 ADMIN_SESSION_SECRET 的子密钥, 随机 nonce)，
 // 这样外人拿不到 secret 就无法推测别人的工单号；同时因为 nonce 每次都是新的，
 // 同一秒并发建单也不会撞号。没配 secret 时退化为纯随机（仍然可用，只是可预测性略高）。
+// 5 位只有 25 bit：全空间 3300 万，既可被枚举，5000 单时碰撞概率也到三成。
 export async function ticketId(secret = "", now = Date.now()) {
   const d = new Date(now);
   const ymd =
@@ -72,7 +73,7 @@ export async function ticketId(secret = "", now = Date.now()) {
     const key = await crypto.subtle.importKey("raw", sub, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     src = new Uint8Array(await crypto.subtle.sign("HMAC", key, nonce));
   }
-  return `LA-${ymd}-${base32(src, 5)}`;
+  return `LA-${ymd}-${base32(src, 8)}`;
 }
 
 function base32(bytes, len) {
@@ -119,10 +120,23 @@ export function scrub(text) {
     .replace(/\b[0-9a-f]{40,}\b/gi, "<hex omitted>");
 }
 
-export function clientIp(request) {
-  return (
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "0.0.0.0"
-  );
+/**
+ * 取客户端 IP。
+ *
+ * Cloudflare（Worker）：cf-connecting-ip 由边缘写入，客户端改不了，直接用。
+ * NorthFlank（Node）：没有 CF 边缘，客户端可以自己塞 cf-connecting-ip /
+ * x-real-ip，所以只信 X-Forwarded-For 的「最后一个」——最右侧是直连本服务的
+ * 代理追加的真实地址。取第一个等于把客户端写的值当真，限流会被伪造头绕过。
+ */
+export function clientIp(request, env) {
+  if (!env || !env.DL_FROM_DISK) {
+    const cf = request.headers.get("cf-connecting-ip");
+    if (cf) return cf.trim();
+  }
+  const xff = (request.headers.get("x-forwarded-for") || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (xff.length) return xff[xff.length - 1];
+  return request.headers.get("x-real-ip")?.trim() || "0.0.0.0";
 }

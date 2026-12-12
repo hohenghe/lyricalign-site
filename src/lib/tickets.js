@@ -6,18 +6,33 @@ import { inspectFile, putAttachment, MAX_FILES, MAX_TOTAL_BYTES } from "./upload
 const KINDS = new Set(["bug", "idea", "license", "other"]);
 const HOUR = 3600000;
 const RATE_PER_HOUR = 5;
+const GLOBAL_PER_HOUR = 60; // 单 IP 限流挡不住代理池，全站再加一道兜底
 
 const KIND_ZH = { bug: "问题反馈", idea: "功能建议", license: "授权/购买", other: "其他" };
 
 export async function rateLimited(env, request) {
-  const ip = clientIp(request);
-  const ipHash = await sha256Hex("la:" + ip);
-  const { results } = await env.DB.prepare(
+  const ip = clientIp(request, env);
+  // 用 secret 当盐：库泄露时 ip_hash 不能被离线反查成 IPv4。
+  const ipHash = await sha256Hex("la:" + secretOf(env) + ":" + ip);
+  const since = Date.now() - HOUR;
+
+  // 注意：D1 的 first() 返回的是「行对象」{ n }，不是 { results }。
+  // 之前按 { results } 解构，导致 n 永远是 undefined，限流从未生效。
+  const mine = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM tickets WHERE ip_hash = ? AND created_at > ?`
   )
-    .bind(ipHash, Date.now() - HOUR)
+    .bind(ipHash, since)
     .first();
-  return { limited: (results?.n ?? 0) >= RATE_PER_HOUR, ipHash };
+  if (Number(mine?.n || 0) >= RATE_PER_HOUR) return { limited: true, scope: "ip", ipHash };
+
+  const all = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM tickets WHERE created_at > ?`
+  )
+    .bind(since)
+    .first();
+  if (Number(all?.n || 0) >= GLOBAL_PER_HOUR) return { limited: true, scope: "global", ipHash };
+
+  return { limited: false, scope: "", ipHash };
 }
 
 export async function createTicket(env, request) {
@@ -31,7 +46,11 @@ export async function createTicket(env, request) {
   const files = [];
 
   if (ct.includes("multipart/form-data")) {
-    form = await request.formData();
+    try {
+      form = await request.formData();
+    } catch {
+      return { status: 400, body: { ok: false, code: "bad_form", message: "表单解析失败，请重试" } };
+    }
     for (const [k, v] of form.entries()) {
       if (typeof v === "string") fields[k] = v;
       else if (v && typeof v.arrayBuffer === "function") files.push(v);
@@ -107,7 +126,14 @@ export async function createTicket(env, request) {
     prepared.push({ name: f.name, bytes: new Uint8Array(buf) });
   }
 
-  const id = await ticketId(secretOf(env));
+  // 40 bit 的工单号理论上仍会撞，撞一次就是主键冲突 + 500。
+  // 生成后先查一遍，撞了就重来（最多 4 次）。
+  let id = "";
+  for (let attempt = 0; attempt < 4; attempt++) {
+    id = await ticketId(secretOf(env));
+    const dup = await env.DB.prepare(`SELECT 1 AS x FROM tickets WHERE id = ?`).bind(id).first();
+    if (!dup) break;
+  }
   const now = Date.now();
   let context = "";
   if (fields.context) {

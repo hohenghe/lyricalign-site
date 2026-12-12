@@ -39,3 +39,14 @@ CREATE TABLE IF NOT EXISTS metrics (
   hits INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, kind, key)
 );
+
+-- 通用滑动窗口限流（登录失败、工单号查询枚举）。
+-- 应用方式同上；没应用时限流代码会 fail-open，不影响正常功能。
+CREATE TABLE IF NOT EXISTS rate_events (
+  bucket TEXT    NOT NULL,                   -- login | lookup
+  key    TEXT    NOT NULL,                   -- IP 的哈希
+  at     INTEGER NOT NULL                    -- unix ms
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_events_key ON rate_events(bucket, key, at);
+CREATE INDEX IF NOT EXISTS idx_rate_events_at  ON rate_events(at);

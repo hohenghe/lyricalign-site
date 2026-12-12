@@ -15,6 +15,7 @@ import { bump, stats } from "./lib/metrics.js";
 import { createTicket, getTicket, KIND_ZH } from "./lib/tickets.js";
 import { sendMail } from "./lib/mail.js";
 import { attachmentHeaders } from "./lib/upload.js";
+import { isLimited, recordRate } from "./lib/ratelimit.js";
 import {
   checkPassword,
   issueToken,
@@ -27,6 +28,65 @@ import {
 
 const ALLOW_DL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(exe|7z|zip|msi|dmg|AppImage)$/;
 const TICKET_RE = /^LA-\d{6}-[A-Z0-9]{4,8}$/;
+
+const ALLOWED_METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+
+// 附件总上限 5 MB，multipart 本身还有 boundary/字段开销，留 1 MB 余量。
+const MAX_BODY_BYTES = 6 * 1024 * 1024;
+
+// 只统计已知页面。未知路径归到 /other，避免匿名者用任意字符串
+// 一天往 metrics 里塞几十万行。
+const PV_PATHS = new Set([
+  "/", "/index.html", "/download.html", "/docs.html", "/changelog.html",
+  "/feedback", "/feedback.html", "/ticket", "/ticket.html",
+  "/admin", "/admin.html", "/404.html",
+]);
+
+// 无扩展名入口 → 静态文件。只来自这张静态表，不含任何用户输入。
+const ALIAS = new Map([
+  ["/", "/index.html"],
+  ["/admin", "/admin.html"],
+  ["/admin/", "/admin.html"],
+  ["/feedback", "/feedback.html"],
+  ["/ticket", "/ticket.html"],
+]);
+
+/**
+ * 先按上限把 body 收进内存，再重建 Request。
+ *
+ * 业务代码里的 request.formData() / request.json() 都是「读完才算」的，
+ * 附件大小检查又在解析之后，等于让匿名请求随便分配内存。
+ * Node 侧没有平台级 body 上限（实测 8 MB 会直接放行），所以两边都从这里兜住。
+ */
+async function readBodyCapped(request, max) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declared) && declared > max) return { tooLarge: true };
+  if (!request.body) return { tooLarge: false, bytes: new Uint8Array(0) };
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) {
+        try { await reader.cancel(); } catch { /* 客户端可能已经断开 */ }
+        return { tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    // 读失败就当空 body 交给下游，formData/json 会把它变成 400
+    return { tooLarge: false, bytes: new Uint8Array(0) };
+  }
+
+  const bytes = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { bytes.set(c, off); off += c.byteLength; }
+  return { tooLarge: false, bytes };
+}
 
 /* ------------------------------ 安装包 ------------------------------ */
 
@@ -67,7 +127,23 @@ async function fromBucket(bucket, name, request) {
 }
 
 async function fromUrl(base, name) {
-  const upstream = await fetch(base + "/" + name, {
+  // 纵深防御：base 来自服务端 env，name 已过 ALLOW_DL。这里再把解析后的目标
+  // 锁死在配置的 origin + 路径下，避免以后放宽文件名规则时变成 SSRF。
+  let baseUrl;
+  try {
+    baseUrl = new URL(base.endsWith("/") ? base : base + "/");
+  } catch {
+    return page(503, "对象存储地址配置不合法。", "Invalid R2_BASE configuration.");
+  }
+  if (baseUrl.protocol !== "http:" && baseUrl.protocol !== "https:") {
+    return page(503, "对象存储地址只支持 http(s)。", "R2_BASE must be http(s).");
+  }
+  const target = new URL(name, baseUrl);
+  if (target.origin !== baseUrl.origin || !target.pathname.startsWith(baseUrl.pathname)) {
+    return page(400, "文件名不合法。", "Invalid file name.");
+  }
+
+  const upstream = await fetch(target, {
     cf: { cacheEverything: true, cacheTtl: 31536000 },
     headers: { "user-agent": "LyricAlign-Worker-Proxy" },
   });
@@ -101,6 +177,12 @@ async function handleDownload(name, env, request) {
 
 async function adminApi(request, env, path, method) {
   if (path === "/admin/api/login" && method === "POST") {
+    // 登录失败限速：20 次 / 15 分钟 / IP。之前只记账不判定，
+    // 等于把密码交给暴力破解。
+    const rl = await isLimited(env, "login", request, 20, 15 * 60 * 1000);
+    if (rl.limited) {
+      return fail(429, "rate_limited", "尝试太频繁，请 15 分钟后再试", { "retry-after": "900" });
+    }
     const body = await request.json().catch(() => ({}));
     const verdict = await checkPassword(env, body.password);
     if (verdict.reason === "unconfigured") {
@@ -108,6 +190,7 @@ async function adminApi(request, env, path, method) {
     }
     if (!verdict.ok) {
       await bump(env, "login_fail");
+      await recordRate(env, "login", rl.key);
       return fail(401, "bad_password", "密码不对");
     }
     const token = await issueToken(env);
@@ -302,18 +385,49 @@ async function handle(request, env) {
     const path = url.pathname;
     const method = request.method;
 
+    // Fetch 的 Request 构造器不接受 TRACE/CONNECT/TRACK，提前拦成 405，
+    // 别让它掉进 catch 变成 500。
+    if (!ALLOWED_METHODS.has(method)) {
+      return new Response("Method Not Allowed", {
+        status: 405,
+        headers: { allow: "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS" },
+      });
+    }
+
+    let req = request;
+    if (method !== "GET" && method !== "HEAD") {
+      try {
+        const capped = await readBodyCapped(request, MAX_BODY_BYTES);
+        if (capped.tooLarge) return fail(413, "body_too_large", "请求体过大（上限 6 MB）");
+        req = new Request(request.url, {
+          method,
+          headers: request.headers,
+          body: capped.bytes.byteLength ? capped.bytes : null,
+        });
+      } catch {
+        return fail(400, "bad_body", "请求体读取失败，请重试");
+      }
+    }
+
     try {
       // 安装包
       const dl = path.match(/^\/dl\/([^/]+)$/);
       if (dl) {
-        const name = decodeURIComponent(dl[1]);
+        let name;
+        try {
+          name = decodeURIComponent(dl[1]);
+        } catch {
+          return page(400, "文件名不合法。", "Invalid file name.");
+        }
         if (method === "HEAD") {
-          const r = await handleDownload(name, env, request);
+          const r = await handleDownload(name, env, req);
           return new Response(null, { status: r.status, headers: r.headers });
         }
         if (method !== "GET") return new Response("Method Not Allowed", { status: 405 });
-        if (ALLOW_DL.test(name)) await bump(env, "dl", name);
-        return handleDownload(name, env, request);
+        const r = await handleDownload(name, env, req);
+        // 只统计真实存在的文件，别让 /dl/随便编.exe 把 metrics 撑爆
+        if (r.status === 200 || r.status === 206) await bump(env, "dl", name);
+        return r;
       }
 
       // 数据库没连上时，接口要明确说「没配库」，而不是抛 500 让人猜。
@@ -373,11 +487,6 @@ async function handle(request, env) {
           runtime,
           env: env.ENVIRONMENT || "production",
           configured: got,
-          admin_password: got.ADMIN_PASSWORD,
-          session_secret: got.ADMIN_SESSION_SECRET,
-          ticket_email: (env.TICKET_EMAIL || "").trim() || null,
-          resend_key: k ? `${k.slice(0, 3)}…${k.length}` : null,
-          mail_from: (env.MAIL_FROM || "").trim() || null,
           send_email_binding: !!env.EMAIL,
           db: !!env.DB,
           d1: !!env.DB,
@@ -401,17 +510,29 @@ async function handle(request, env) {
 
       // 新建工单
       if (path === "/api/tickets" && method === "POST") {
-        const r = await createTicket(env, request);
+        const r = await createTicket(env, req);
         if (r.status === 201 && r.body.ok) await bump(env, "ticket", "-");
         // 只回传"发没发出去"，不回传服务商错误详情，避免泄露配置
         if (r.body && r.body.ok && r.mail) {
           r.body.mail = { ok: !!r.mail.ok, reason: r.mail.reason || (r.mail.ok ? "sent" : "unknown") };
         }
-        return json(r.body, r.status);
+        const extra = r.status === 429 ? { "retry-after": "3600" } : {};
+        return json(r.body, r.status, extra);
       }
 
-      // 查询工单
+      // 查询工单 / 取附件：两条路由共用一个限流桶。
+      // 工单号即使有 40 bit，也要防「拿一张单号字典跑全空间」；
+      // 120 次 / 10 分钟对正常用户足够，对枚举来说太慢。
       const mTicket = path.match(/^\/api\/ticket\/([^/]+)$/);
+      const mAtt = path.match(/^\/api\/ticket\/([^/]+)\/att\/(\d+)$/);
+      if ((mTicket || mAtt) && method === "GET") {
+        const rl = await isLimited(env, "lookup", req, 120, 10 * 60 * 1000);
+        if (rl.limited) {
+          return fail(429, "rate_limited", "查询太频繁，请 10 分钟后再试", { "retry-after": "600" });
+        }
+        await recordRate(env, "lookup", rl.key);
+      }
+
       if (mTicket && method === "GET") {
         const id = mTicket[1].toUpperCase();
         if (!TICKET_RE.test(id)) return fail(400, "bad_id", "工单号格式不对");
@@ -422,7 +543,6 @@ async function handle(request, env) {
       }
 
       // 取附件（凭工单号）
-      const mAtt = path.match(/^\/api\/ticket\/([^/]+)\/att\/(\d+)$/);
       if (mAtt && method === "GET") {
         const id = mAtt[1].toUpperCase();
         if (!TICKET_RE.test(id)) return fail(400, "bad_id", "工单号格式不对");
@@ -437,25 +557,28 @@ async function handle(request, env) {
 
       // 页面浏览
       if (path === "/api/beacon" && method === "POST") {
-        const body = await request.json().catch(() => ({}));
-        const p = String(body.path || "/").slice(0, 120);
+        const body = await req.json().catch(() => ({}));
+        const raw = String(body.path || "/").slice(0, 160);
+        const clean = raw.split(/[?#]/)[0];
+        const p = PV_PATHS.has(clean) ? clean : "/other";
         await bump(env, "pv", p);
         return json({ ok: true });
       }
 
       // 管理端
       if (path.startsWith("/admin/api/")) {
-        return await adminApi(request, env, path, method);
+        return await adminApi(req, env, path, method);
       }
 
-      // 友好的无扩展名入口
-      const alias = { "/": "/index.html", "/admin": "/admin.html", "/admin/": "/admin.html", "/feedback": "/feedback.html", "/ticket": "/ticket.html" };
-      if (alias[path]) {
-        const r = await env.ASSETS.fetch(new Request(new URL(alias[path], url.origin), request));
-        return injectOrigin(r, request);
+      // 友好的无扩展名入口。dest 只来自上面的静态表；ASSETS 是绑定到
+      // 本地 public/ 的静态资源，不会发起网络请求。
+      const dest = ALIAS.get(path);
+      if (dest) {
+        const r = await env.ASSETS.fetch(new Request(new URL(dest, url.origin), req));
+        return injectOrigin(r, req);
       }
 
-      return injectOrigin(await env.ASSETS.fetch(request), request);
+      return injectOrigin(await env.ASSETS.fetch(req), req);
     } catch (e) {
       console.error("worker error", e);
       return fail(500, "internal", "服务器出错了，请稍后再试");
