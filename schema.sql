@@ -50,3 +50,48 @@ CREATE TABLE IF NOT EXISTS rate_events (
 
 CREATE INDEX IF NOT EXISTS idx_rate_events_key ON rate_events(bucket, key, at);
 CREATE INDEX IF NOT EXISTS idx_rate_events_at  ON rate_events(at);
+
+-- ---------------------------------------------------------------------------
+-- 访问分析明细（2026-12-12 新增）
+--
+-- metrics 继续做按天聚合，负责「历史曲线」；events 只负责最近 400 天的
+-- 来源地 / 来源页 / UA / 真人机器人初判。代码会把两者合并，旧数据不用迁移。
+-- 应用方式：wrangler d1 execute lyricalign-db --remote --file=schema.sql
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS events (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  at        INTEGER NOT NULL,                  -- unix ms
+  day       TEXT    NOT NULL,                  -- UTC 日，2026-12-12
+  kind      TEXT    NOT NULL,                  -- page | dl
+  path      TEXT    NOT NULL,                  -- 规范页面路径 / 安装包文件名
+  status    INTEGER,                           -- 200 / 206 / 304
+  visitor   TEXT    NOT NULL,                  -- 加盐 SHA-256，不含明文 IP
+  ip_hash   TEXT    NOT NULL,
+  ua        TEXT,
+  ref_host  TEXT,                              -- referrer 主机名，空 = 直接访问
+  country   TEXT,                              -- ISO 两位；空 = 未知
+  region    TEXT,
+  city      TEXT,
+  asn       TEXT,
+  org       TEXT,
+  verdict   TEXT    NOT NULL DEFAULT 'unknown',-- human | bot | unknown
+  bot_name  TEXT,                              -- Google 爬虫 / curl / ...
+  js        INTEGER NOT NULL DEFAULT 0         -- beacon 到达后置 1
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_day     ON events(day, kind);
+CREATE INDEX IF NOT EXISTS idx_events_path    ON events(path, day);
+CREATE INDEX IF NOT EXISTS idx_events_visitor ON events(visitor, day);
+CREATE INDEX IF NOT EXISTS idx_events_country ON events(country, day);
+CREATE INDEX IF NOT EXISTS idx_events_ref     ON events(ref_host, day);
+CREATE INDEX IF NOT EXISTS idx_events_at      ON events(at);
+
+-- 下载去重：同一访客 / 同一天 / 同一个文件只记一次。
+-- 下载器的 Range 请求会打出多个 206，没有这张表就会把下载量放大。
+CREATE TABLE IF NOT EXISTS dl_seen (
+  day     TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  file    TEXT NOT NULL,
+  PRIMARY KEY (day, visitor, file)
+);

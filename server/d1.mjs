@@ -152,6 +152,41 @@ CREATE TABLE IF NOT EXISTS rate_events (
 );
 CREATE INDEX IF NOT EXISTS idx_rate_events_key ON rate_events (bucket, key, at);
 CREATE INDEX IF NOT EXISTS idx_rate_events_at  ON rate_events (at);
+
+-- 访问分析明细（与 schema.sql 的 SQLite 版对应，类型换成 Postgres 的）
+CREATE TABLE IF NOT EXISTS events (
+  id        BIGSERIAL PRIMARY KEY,
+  at        BIGINT NOT NULL,
+  day       TEXT   NOT NULL,
+  kind      TEXT   NOT NULL,
+  path      TEXT   NOT NULL,
+  status    INTEGER,
+  visitor   TEXT   NOT NULL,
+  ip_hash   TEXT   NOT NULL,
+  ua        TEXT,
+  ref_host  TEXT,
+  country   TEXT,
+  region    TEXT,
+  city      TEXT,
+  asn       TEXT,
+  org       TEXT,
+  verdict   TEXT   NOT NULL DEFAULT 'unknown',
+  bot_name  TEXT,
+  js        INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_events_day     ON events (day, kind);
+CREATE INDEX IF NOT EXISTS idx_events_path    ON events (path, day);
+CREATE INDEX IF NOT EXISTS idx_events_visitor ON events (visitor, day);
+CREATE INDEX IF NOT EXISTS idx_events_country ON events (country, day);
+CREATE INDEX IF NOT EXISTS idx_events_ref     ON events (ref_host, day);
+CREATE INDEX IF NOT EXISTS idx_events_at      ON events (at);
+
+CREATE TABLE IF NOT EXISTS dl_seen (
+  day     TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  file    TEXT NOT NULL,
+  PRIMARY KEY (day, visitor, file)
+);
 `;
 
 let pool = null;

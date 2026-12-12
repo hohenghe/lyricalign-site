@@ -29,7 +29,7 @@ bad()  { FAIL=$((FAIL+1)); printf '  \033[31mFAIL\033[0m %s\n' "$1"; }
 is()   { [ "$2" = "$3" ] && ok "$1 ($2)" || bad "$1  期望 $3，得到 $2"; }
 
 echo "== 静态页 =="
-for p in / /index.html /download.html /feedback.html /ticket.html /admin /docs.html; do
+for p in / /index.html /download.html /feedback.html /ticket.html /admin /admin/ /admin/traffic.html /admin/pages.html /admin/tickets.html /docs.html; do
   c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$p")
   is "GET $p" "$c" 200
 done
@@ -79,6 +79,7 @@ c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: la_admin=%' "$BASE/admin/
 c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/tickets" -H 'Content-Type: multipart/form-data; boundary=zz' --data-binary 'not-a-form'); is "畸形 multipart" "$c" 400
 c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dl/%zz"); is "非法文件名编码" "$c" 400
 c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/admin/api/tickets"); is "未登录访问列表" "$c" 401
+c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/admin/api/analytics/overview"); is "未登录访问分析" "$c" 401
 SMOKE_IP="10.66.$RANDOM.$RANDOM"
 c=$(curl -s -o /dev/null -w '%{http_code}' -H "CF-Connecting-IP: $SMOKE_IP" -X POST "$BASE/admin/api/login" -H 'content-type: application/json' -d '{"password":"wrong"}')
 is "错误密码" "$c" 401
@@ -90,6 +91,10 @@ TOK=$(awk '/la_admin/{print $7}' "$COOKIE")
 CB="Cookie: la_admin=$TOK"
 c=$(curl -s -o /dev/null -w '%{http_code}' -H "$CB" "$BASE/admin/api/tickets"); is "登录后取列表" "$c" 200
 c=$(curl -s -o /dev/null -w '%{http_code}' -H "$CB" "$BASE/admin/api/stats"); is "取统计" "$c" 200
+for ep in overview pages sources; do
+  R=$(curl -s -H "$CB" "$BASE/admin/api/analytics/$ep?days=7")
+  echo "$R" | grep -q '"ok":true' && ok "分析接口 /$ep" || bad "分析接口 /$ep：$R"
+done
 
 if [ -n "$TID" ]; then
   c=$(curl -s -o /dev/null -w '%{http_code}' -H "$CB" -X POST "$BASE/admin/api/ticket/$TID/reply" -H 'content-type: application/json' --data-binary @"$TMP/reply.json")
@@ -106,6 +111,17 @@ c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/beacon" -H 'conten
 is "beacon" "$c" 200
 R=$(curl -s -H "$CB" "$BASE/admin/api/stats?days=3")
 echo "$R" | grep -q '"totals"' && ok "统计数据可读" || bad "统计不可读：$R"
+
+echo "== 访问判定 =="
+# 服务端记录是异步的（Worker waitUntil），稍等再查。
+curl -s -o /dev/null -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' \
+  -H "CF-Connecting-IP: 10.55.$RANDOM.$RANDOM" "$BASE/docs.html"
+sleep 1
+R=$(curl -s -H "$CB" "$BASE/admin/api/analytics/sources?days=7")
+echo "$R" | grep -q 'Google 爬虫' && ok "Googlebot 识别为机器人" || bad "Googlebot 未被识别：$R"
+echo "$R" | grep -q '"eventsReady":true' && ok "访问明细表可用" || bad "访问明细表不可用（先执行 schema.sql）"
+R=$(curl -s -H "$CB" "$BASE/admin/api/analytics/overview?days=7")
+echo "$R" | grep -q '"series"' && ok "访问曲线可读" || bad "访问曲线不可读：$R"
 
 echo "== 安装包下载 =="
 c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dl/LyricAlign-Setup-0.2.2.exe")

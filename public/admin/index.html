@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>概览 · LyricAlign 后台</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=14">
+<link rel="stylesheet" href="/assets/admin.css?v=6">
+</head>
+<body data-page="overview">
+<div class="adm-shell">
+  <aside class="adm-nav">
+    <div class="adm-brand">LyricAlign<span>ADMIN</span></div>
+    <nav>
+      <a href="/admin/" class="on"><i class="dot"></i>概览</a>
+      <a href="/admin/traffic.html"><i class="dot"></i>流量来源</a>
+      <a href="/admin/pages.html"><i class="dot"></i>页面点击</a>
+      <a href="/admin/tickets.html"><i class="dot"></i>工单</a>
+    </nav>
+    <div class="adm-nav-foot"><a href="/" target="_blank" rel="noopener">打开站点 ↗</a></div>
+  </aside>
+
+  <main class="adm-main">
+    <header class="adm-top">
+      <div class="adm-title">
+        <h1>概览</h1>
+        <p class="adm-sub">访问、下载与真人 / 机器人比例 · 按 UTC 日切分</p>
+      </div>
+      <div class="adm-tools">
+        <div class="seg" id="range" role="group" aria-label="时间范围">
+          <button type="button" data-days="7">7 天</button>
+          <button type="button" data-days="30">30 天</button>
+          <button type="button" data-days="90">90 天</button>
+          <button type="button" data-days="365">1 年</button>
+        </div>
+        <button class="btn btn-sm" id="refreshBtn" type="button">刷新</button>
+        <button class="btn btn-sm" id="logoutBtn" type="button">退出</button>
+      </div>
+    </header>
+
+    <section class="card login-card" id="loginBox" hidden>
+      <h2>登录后台</h2>
+      <p class="muted">密码来自环境变量 ADMIN_PASSWORD，不写在代码里。</p>
+      <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="管理密码">
+      <div class="msg" id="lmsg"></div>
+      <button class="btn btn-primary" id="loginBtn" type="button">登录</button>
+    </section>
+
+    <div id="app" hidden>
+      <div class="kpis" id="kpis"></div>
+
+      <section class="card chart-card">
+        <div class="card-head">
+          <h2>访问量与下载量</h2>
+          <span class="hint">左轴：访问 · 右轴：下载</span>
+        </div>
+        <div class="chart" id="trendChart"></div>
+      </section>
+
+      <section class="card chart-card">
+        <div class="card-head">
+          <h2>真人 / 机器人</h2>
+          <span class="hint">按 UA、Sec-Fetch 与常规浏览器特征初判，仅供参考</span>
+        </div>
+        <div class="chart" id="botChart"></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head"><h2>热门页面</h2><a href="/admin/pages.html" style="font-size:12px">全部 →</a></div>
+          <div class="tbl-wrap"><table class="atbl" id="topPages"></table></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>流量来源</h2><a href="/admin/traffic.html" style="font-size:12px">全部 →</a></div>
+          <div class="tbl-wrap"><table class="atbl" id="topRefs"></table></div>
+        </section>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>下载排行</h2>
+          <div class="tbl-wrap" style="margin-top:12px"><table class="atbl" id="topDl"></table></div>
+        </section>
+        <section class="card">
+          <h2>系统与邮件</h2>
+          <p class="muted" style="font-size:13px;margin:8px 0 12px">检查 Resend 配置，或给自己发一封测试邮件。</p>
+          <div class="row">
+            <button class="btn btn-sm" id="mailCheck" type="button">检查配置</button>
+            <button class="btn btn-sm btn-primary" id="mailSend" type="button">发测试邮件</button>
+            <span class="muted" id="mailHint" style="font-size:12px"></span>
+          </div>
+          <pre class="mailout" id="mailOut"></pre>
+        </section>
+      </div>
+
+      <p class="note" id="coverage"></p>
+    </div>
+  </main>
+</div>
+<script src="/assets/admin-common.js?v=6"></script>
+<script src="/assets/admin-overview.js?v=6"></script>
+</body>
+</html>

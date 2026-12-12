@@ -10,8 +10,17 @@
  *   其他                  → 静态资源（public/）
  */
 
-import { json, fail, esc, html, clientIp } from "./lib/util.js";
+import { json, fail, html } from "./lib/util.js";
 import { bump, stats } from "./lib/metrics.js";
+import {
+  canonicalPage,
+  recordPageView,
+  recordDownload,
+  recordBeacon,
+  overview as analyticsOverview,
+  pagesReport,
+  sourcesReport,
+} from "./lib/analytics.js";
 import { createTicket, getTicket, KIND_ZH } from "./lib/tickets.js";
 import { sendMail } from "./lib/mail.js";
 import { attachmentHeaders } from "./lib/upload.js";
@@ -34,19 +43,17 @@ const ALLOWED_METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"
 // 附件总上限 5 MB，multipart 本身还有 boundary/字段开销，留 1 MB 余量。
 const MAX_BODY_BYTES = 6 * 1024 * 1024;
 
-// 只统计已知页面。未知路径归到 /other，避免匿名者用任意字符串
-// 一天往 metrics 里塞几十万行。
-const PV_PATHS = new Set([
-  "/", "/index.html", "/download.html", "/docs.html", "/changelog.html",
-  "/feedback", "/feedback.html", "/ticket", "/ticket.html",
-  "/admin", "/admin.html", "/404.html",
-]);
-
 // 无扩展名入口 → 静态文件。只来自这张静态表，不含任何用户输入。
+// 页面统计的白名单在 lib/analytics.js 的 canonicalPage 里；它同时把旧路径
+// （/index.html、/feedback.html）归一到新路径，历史和新数据才能合并。
 const ALIAS = new Map([
   ["/", "/index.html"],
-  ["/admin", "/admin.html"],
-  ["/admin/", "/admin.html"],
+  ["/admin", "/admin/index.html"],
+  ["/admin/", "/admin/index.html"],
+  ["/admin/overview", "/admin/index.html"],
+  ["/admin/traffic", "/admin/traffic.html"],
+  ["/admin/pages", "/admin/pages.html"],
+  ["/admin/tickets", "/admin/tickets.html"],
   ["/feedback", "/feedback.html"],
   ["/ticket", "/ticket.html"],
 ]);
@@ -86,6 +93,58 @@ async function readBodyCapped(request, max) {
   let off = 0;
   for (const c of chunks) { bytes.set(c, off); off += c.byteLength; }
   return { tooLarge: false, bytes };
+}
+
+/* ------------------------------ 访问统计 ------------------------------ */
+
+/** 统计是附赠，不能拖慢页面；Worker 用 waitUntil，Node 直接后台跑。 */
+function inBackground(ctx, promise) {
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(promise);
+  else promise.catch(() => {});
+}
+
+/**
+ * 页面浏览只在「GET + 公开页面 + 200/304」时记。
+ * 跳过预取与子资源请求，避免一次导航被记成好几次。
+ * 机器人没有 JS 也会经过这里——这正是要统计它们的原因。
+ */
+function trackPageView(request, env, path, status, ctx) {
+  if (!env.DB || request.method !== "GET") return;
+  if (status !== 200 && status !== 304) return;
+  const page = canonicalPage(path);
+  if (!page) return;
+  const dest = (request.headers.get("sec-fetch-dest") || "").toLowerCase();
+  if (dest && dest !== "document" && dest !== "iframe") return;
+  const purpose = (request.headers.get("sec-purpose") || request.headers.get("purpose") || "").toLowerCase();
+  if (purpose.includes("prefetch") || purpose.includes("prerender")) return;
+  inBackground(ctx, recordPageView(env, request, page, status));
+}
+
+function daysParam(request, fallback = 30) {
+  const url = new URL(request.url);
+  return Math.min(365, Math.max(1, Number(url.searchParams.get("days") || fallback) || fallback));
+}
+
+/**
+ * 静态资源请求。
+ *
+ * env.ASSETS 不是网络客户端：Worker 上绑定到 public/，Node 上是
+ * server/assets.mjs 读本地文件，都不会解析外部 URL、也不会访问内网。
+ * 这里仍显式把目标归一成当前站点的 origin，只保留 path/query，
+ * 避免 absolute-form 或跨域 URL 被原样带进静态层（纵深防御）。
+ */
+function localAssetRequest(request, target) {
+  const url = new URL(target.pathname + target.search, target.origin);
+  // 显式白名单：只接受 http(s) 且与当前请求同源的目标。
+  // env.ASSETS 本身不发网络请求，这两条是纵深防御。
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("unsupported static asset scheme");
+  }
+  if (url.origin !== new URL(request.url).origin) {
+    throw new Error("cross-origin static asset request");
+  }
+  if (url.pathname.includes("\0")) throw new Error("bad static asset path");
+  return new Request(url, request);
 }
 
 /* ------------------------------ 安装包 ------------------------------ */
@@ -161,7 +220,8 @@ async function handleDownload(name, env, request) {
   // Node 部署（NorthFlank）：安装包就放在 public/dl/ 里，由静态服务直接发，带 Range/ETag。
   // Cloudflare 上没有 public/dl 目录，这里会 404，继续走 R2，两条路互不影响。
   if (env.DL_FROM_DISK && env.ASSETS) {
-    const local = await env.ASSETS.fetch(request);
+    const localReq = localAssetRequest(request, new URL(request.url));
+    const local = await env.ASSETS.fetch(localReq);
     if (local.status !== 404) return local;
   }
 
@@ -238,6 +298,21 @@ async function adminApi(request, env, path, method) {
     const url = new URL(request.url);
     const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days") || 14)));
     return json({ ok: true, ...(await stats(env, days)) });
+  }
+
+  // 访问分析：曲线、页面点击、来源地与真人/机器人初判。
+  // 全部走 requireAdmin，数据只对登录后的后台可见。
+  if (path === "/admin/api/analytics/overview") {
+    const days = daysParam(request);
+    return json({ ok: true, days, ...(await analyticsOverview(env, days)) });
+  }
+  if (path === "/admin/api/analytics/pages") {
+    const days = daysParam(request);
+    return json({ ok: true, days, ...(await pagesReport(env, days)) });
+  }
+  if (path === "/admin/api/analytics/sources") {
+    const days = daysParam(request);
+    return json({ ok: true, days, ...(await sourcesReport(env, days)) });
   }
 
   if (path === "/admin/api/tickets") {
@@ -380,7 +455,7 @@ function robotsTxt(origin) {
 
 /* ------------------------------ 主路由 ------------------------------ */
 
-async function handle(request, env) {
+async function handle(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method;
@@ -425,8 +500,14 @@ async function handle(request, env) {
         }
         if (method !== "GET") return new Response("Method Not Allowed", { status: 405 });
         const r = await handleDownload(name, env, req);
-        // 只统计真实存在的文件，别让 /dl/随便编.exe 把 metrics 撑爆
-        if (r.status === 200 || r.status === 206) await bump(env, "dl", name);
+        // 只统计真实存在的文件，别让 /dl/随便编.exe 把 metrics 撑爆。
+        // 分段下载只有从第 0 字节开始那一次算「一次下载」，否则一个文件会被
+        // 下载器记成七八次。同一访客同一天同一个文件还会在 recordDownload 里去重。
+        if (r.status === 200 || r.status === 206) {
+          const range = (req.headers.get("range") || "").trim();
+          const startsAtZero = r.status === 200 || !range || /^bytes=0-/i.test(range);
+          if (startsAtZero) inBackground(ctx, recordDownload(env, req, name, r.status));
+        }
         return r;
       }
 
@@ -555,13 +636,14 @@ async function handle(request, env) {
         return new Response(obj.body, { status: 200, headers: attachmentHeaders(item.name) });
       }
 
-      // 页面浏览
+      // 页面浏览。服务端已经在返回 HTML 时记了一次，beacon 不再加 pv，
+      // 只把「这个客户端确实执行了 JS」作为真人信号写回最近那条记录。
       if (path === "/api/beacon" && method === "POST") {
         const body = await req.json().catch(() => ({}));
         const raw = String(body.path || "/").slice(0, 160);
         const clean = raw.split(/[?#]/)[0];
-        const p = PV_PATHS.has(clean) ? clean : "/other";
-        await bump(env, "pv", p);
+        const tracked = canonicalPage(clean);
+        if (tracked) inBackground(ctx, recordBeacon(env, req, tracked));
         return json({ ok: true });
       }
 
@@ -574,11 +656,18 @@ async function handle(request, env) {
       // 本地 public/ 的静态资源，不会发起网络请求。
       const dest = ALIAS.get(path);
       if (dest) {
-        const r = await env.ASSETS.fetch(new Request(new URL(dest, url.origin), req));
+        const assetReq = localAssetRequest(req, new URL(dest, url.origin));
+        const r = await env.ASSETS.fetch(assetReq);
+        trackPageView(req, env, path, r.status, ctx);
         return injectOrigin(r, req);
       }
 
-      return injectOrigin(await env.ASSETS.fetch(req), req);
+      // localAssetRequest 已限定为同源 http(s) 路径；env.ASSETS 只读 public/，
+      // 不是网络客户端，目标不可能是内网地址。
+      const assetReq = localAssetRequest(req, url);
+      const r = await env.ASSETS.fetch(assetReq);
+      trackPageView(req, env, path, r.status, ctx);
+      return injectOrigin(r, req);
     } catch (e) {
       console.error("worker error", e);
       return fail(500, "internal", "服务器出错了，请稍后再试");
