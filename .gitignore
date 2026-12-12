@@ -9,3 +9,6 @@ node_modules/
 .tmp-smoke/
 scripts/__pycache__/
 *.pyc
+# NorthFlank / Node 部署
+# 安装包这次要进仓库：NorthFlank 的镜像里直接带 public/dl，不再依赖对象存储。
+!public/dl/*.exe

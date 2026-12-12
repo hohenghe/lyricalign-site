@@ -1,0 +1,19 @@
+{
+  "name": "lyricalign-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LyricAlign 官网 + 反馈工单系统（同一份代码两种运行时：Cloudflare Worker 与 Node/NorthFlank）",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "check": "node --check src/index.js && node --check server/index.mjs",
+    "cloudflare:deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

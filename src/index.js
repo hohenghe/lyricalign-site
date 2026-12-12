@@ -80,7 +80,15 @@ async function fromUrl(base, name) {
 }
 
 async function handleDownload(name, env, request) {
-  if (!ALLOW_DL.test(name)) return page(400, "文件名不合法。", "Invalid file name.");
+  if (!ALLOW_DL.test(name)) return page(400, "文件名不合法。", "Invalid file name。".replace("。", "."));
+
+  // Node 部署（NorthFlank）：安装包就放在 public/dl/ 里，由静态服务直接发，带 Range/ETag。
+  // Cloudflare 上没有 public/dl 目录，这里会 404，继续走 R2，两条路互不影响。
+  if (env.DL_FROM_DISK && env.ASSETS) {
+    const local = await env.ASSETS.fetch(request);
+    if (local.status !== 404) return local;
+  }
+
   if (env.BUCKET && typeof env.BUCKET.get === "function") return fromBucket(env.BUCKET, name, request);
   const base = (env.R2_BASE || "").replace(/\/+$/, "");
   if (!base) {
@@ -289,8 +297,7 @@ function robotsTxt(origin) {
 
 /* ------------------------------ 主路由 ------------------------------ */
 
-export default {
-  async fetch(request, env) {
+async function handle(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method;
@@ -307,6 +314,17 @@ export default {
         if (method !== "GET") return new Response("Method Not Allowed", { status: 405 });
         if (ALLOW_DL.test(name)) await bump(env, "dl", name);
         return handleDownload(name, env, request);
+      }
+
+      // 数据库没连上时，接口要明确说「没配库」，而不是抛 500 让人猜。
+      // 登录/登出/me 不查库，放行——否则库挂了连后台都进不去，没法排查。
+      const DB_FREE = new Set(["/admin/api/login", "/admin/api/logout", "/admin/api/me"]);
+      if (!env.DB && !DB_FREE.has(path) && (path.startsWith("/api/") || path.startsWith("/admin/api/"))) {
+        return fail(
+          503,
+          "db_unconfigured",
+          "数据库没连上：检查 DATABASE_URL 是否已注入（NorthFlank → Postgres addon → 连接串）"
+        );
       }
 
       // 站点地图与 robots：按请求域名动态生成，换域名不用改文件
@@ -425,5 +443,7 @@ export default {
       console.error("worker error", e);
       return fail(500, "internal", "服务器出错了，请稍后再试");
     }
-  },
-};
+}
+
+export { handle };
+export default { fetch: handle };
