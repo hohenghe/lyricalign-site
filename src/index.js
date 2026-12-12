@@ -318,7 +318,14 @@ async function handle(request, env) {
 
       // 数据库没连上时，接口要明确说「没配库」，而不是抛 500 让人猜。
       // 登录/登出/me 不查库，放行——否则库挂了连后台都进不去，没法排查。
-      const DB_FREE = new Set(["/admin/api/login", "/admin/api/logout", "/admin/api/me"]);
+      // /api/status 同理，而且更要紧：它就是用来查「变量到底注入没有」的接口，
+      // 被自己的守卫挡在门外，库一挂就彻底看不到配置状态，只能靠猜。
+      const DB_FREE = new Set([
+        "/api/status",
+        "/admin/api/login",
+        "/admin/api/logout",
+        "/admin/api/me",
+      ]);
       if (!env.DB && !DB_FREE.has(path) && (path.startsWith("/api/") || path.startsWith("/admin/api/"))) {
         return fail(
           503,
@@ -348,7 +355,7 @@ async function handle(request, env) {
       }
 
       // 匿名可读的配置状态：只回布尔，不回任何值。
-      // 用途：在 Cloudflare 改完变量后，浏览器打开 /api/status 一眼看出有没有生效。
+      // 用途：在 Cloudflare / NorthFlank 改完变量后，浏览器打开 /api/status 一眼看出有没有生效。
       if (path === "/api/status") {
         const k = (env.RESEND_API_KEY || "").trim();
         const got = {
@@ -358,9 +365,12 @@ async function handle(request, env) {
           RESEND_API_KEY: !!k,
         };
         const missing = Object.keys(got).filter((n) => !got[n]);
+        // NorthFlank 的 Node 入口会设 DL_FROM_DISK:true；Worker 上是 undefined。
+        const runtime = env.DL_FROM_DISK ? "northflank-node" : "cloudflare-worker";
         const out = {
           ok: true,
           worker: "lyricalign-site",
+          runtime,
           env: env.ENVIRONMENT || "production",
           configured: got,
           admin_password: got.ADMIN_PASSWORD,
@@ -369,15 +379,22 @@ async function handle(request, env) {
           resend_key: k ? `${k.slice(0, 3)}…${k.length}` : null,
           mail_from: (env.MAIL_FROM || "").trim() || null,
           send_email_binding: !!env.EMAIL,
+          db: !!env.DB,
           d1: !!env.DB,
           r2: !!env.BUCKET,
         };
         if (missing.length) {
           out.hint = `以下变量没有读到：${missing.join("、")}。` +
-            "在 Cloudflare → Worker → Settings → Variables and Secrets 里加完后，必须点页面底部的 Deploy 才会生效；" +
-            "另外明文 Variable 会在下次 wrangler deploy 时被覆盖，建议四项全用 Secret 类型。";
+            (runtime === "northflank-node"
+              ? "在 NorthFlank → 服务 → Environment 里加完变量后必须重新部署（Redeploy）才生效。"
+              : "在 Cloudflare → Worker → Settings → Variables and Secrets 里加完后，必须点页面底部的 Deploy 才会生效；" +
+                "另外明文 Variable 会在下次 wrangler deploy 时被覆盖，建议四项全用 Secret 类型。");
+        } else if (!env.DB) {
+          out.hint = runtime === "northflank-node"
+            ? "变量都读到了，但没有库：NorthFlank 里给服务加 Postgres addon 并关联，把连接串注入成 DATABASE_URL。"
+            : "变量都读到了，但没有 D1 绑定：检查 wrangler.jsonc 的 d1_databases。";
         } else {
-          out.hint = "全部变量已就绪。";
+          out.hint = "全部变量与数据库已就绪。";
         }
         return json(out);
       }

@@ -102,19 +102,45 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-async function main() {
-  const db = await initDB();
-  env.DB = db;
-  const pool = getPool();
-  if (pool) env.BUCKET = makeBucket(pool);
+/**
+ * 连接数据库。失败不退出进程——库晚启动几秒、连接串写错一个字符，
+ * 都不该让整站连静态页面都起不来。启动后持续重试，连上就把 env.DB 补上，
+ * 后续请求自然开始走库；没连上的这段时间 /api/status 会如实报 db:false。
+ */
+async function connectDB() {
+  if (!process.env.DATABASE_URL) {
+    console.warn("[db] 没有 DATABASE_URL，接口会全部返回 503（/api/status 不受影响）");
+    return;
+  }
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const db = await initDB();
+      env.DB = db;
+      const pool = getPool();
+      if (pool) env.BUCKET = makeBucket(pool);
+      if (db) {
+        console.log(`[db] ready（第 ${attempt} 次尝试）`);
+        return;
+      }
+      return; // 没有连接串，重试也没意义
+    } catch (e) {
+      const wait = Math.min(30_000, 2_000 * attempt);
+      console.error(`[db] 第 ${attempt} 次连接失败：${e.message}；${Math.round(wait / 1000)}s 后重试`);
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
 
+function main() {
+  // 先起 HTTP，再后台连库：健康检查与 /api/status 必须立即可用，
+  // 否则库慢或挂掉时平台会判定部署失败，连诊断入口都没有。
   server.listen(PORT, "0.0.0.0", () => {
     console.log(`[boot] listening on :${PORT}  env=${env.ENVIRONMENT}`);
-    console.log(`[boot] db=${db ? "ok" : "MISSING"}  bucket=${env.BUCKET ? "ok" : "MISSING"}`);
     console.log(
       `[boot] secrets: admin=${!!env.ADMIN_PASSWORD} session=${!!env.ADMIN_SESSION_SECRET} mail=${!!env.RESEND_API_KEY} to=${env.TICKET_EMAIL || "-"}`
     );
   });
+  connectDB().catch((e) => console.error("[db] 重试循环异常退出：", e));
 }
 
 for (const sig of ["SIGTERM", "SIGINT"]) {
@@ -125,7 +151,10 @@ for (const sig of ["SIGTERM", "SIGINT"]) {
   });
 }
 
-main().catch((e) => {
+try {
+  main();
+} catch (e) {
+  // 只有监听端口失败（比如 PORT 被占）才真的退出；连库失败在 connectDB 里自行重试。
   console.error("[boot] failed:", e);
   process.exit(1);
-});
+}
