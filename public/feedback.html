@@ -17,6 +17,7 @@
 <meta name="description" content="匿名提交 bug 或功能建议，可附日志文件；提交后得到工单号，凭号随时查回复。不用注册。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=14">
+<script src="/assets/clarity.js?v=1" defer></script>
 <style>
   .wrap-narrow { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
   .card-pad { padding: 28px; }
@@ -57,7 +58,7 @@
 
   <!-- 提交 -->
   <section id="pane-new" class="glass card-pad">
-    <form id="f" novalidate>
+    <form id="f" novalidate data-clarity-mask="true">
       <div class="field">
         <label><span class="zh">类型</span><span class="en">Type</span></label>
         <div class="radios">
@@ -128,7 +129,7 @@
       </div>
     </form>
 
-    <div id="done" style="display:none;margin-top:8px">
+    <div id="done" style="display:none;margin-top:8px" data-clarity-mask="true">
       <p style="margin:0 0 10px"><span class="zh">已收到，工单号：</span><span class="en">Received. Your ticket number:</span></p>
       <p class="ticket-id" id="tid">—</p>
       <p class="hint" style="margin-top:10px">
@@ -147,11 +148,12 @@
     <div class="field">
       <label for="qid"><span class="zh">工单号</span><span class="en">Ticket number</span></label>
       <input class="input" id="qid" placeholder="LA-261206-K7M2A" autocomplete="off" spellcheck="false"
+             data-clarity-mask="true"
              style="font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase">
     </div>
     <button class="btn btn-primary" id="lookBtn" type="button"><span class="zh">查询</span><span class="en">Look up</span></button>
     <div class="msg" id="qmsg"></div>
-    <div id="qresult"></div>
+    <div id="qresult" data-clarity-mask="true"></div>
   </section>
 </main>
 
