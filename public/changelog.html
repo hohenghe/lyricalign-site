@@ -16,7 +16,7 @@
 <meta name="twitter:image" content="__ORIGIN__/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 </head>
 <body>
 
@@ -53,6 +53,54 @@
 
 <section style="border-top:none;padding-top:8px">
   <div class="wrap" style="max-width:820px">
+
+    <div class="log-item">
+      <span class="v">v0.2.3</span><span class="new">最新</span><span class="d">2026-12-06</span>
+      <ul>
+        <li><span class="zh"><strong>应用内反馈</strong>：标题栏加了气泡按钮，填标题和内容就能提交；运行日志自动脱敏附带，提交后当场给出工单号，凭号可在网页查回复。</span>
+          <span class="en"><strong>In-app feedback</strong>: a bubble button in the title bar — give a subject and body; the run log is scrubbed and attached automatically, and you get a ticket ID on the spot to look up the reply later.</span></li>
+        <li><span class="zh">拖入 DFF 会明确提示「暂不支持，请先转成 .dsf」，不再抛一串看不懂的 ffmpeg 报错。</span>
+          <span class="en">Dropping a DFF now says "not supported yet — convert to .dsf" instead of throwing a wall of ffmpeg errors.</span></li>
+        <li><span class="zh">九种格式逐一实测（DSF / FLAC / WAV / AIFF / WV / MP3 / M4A / OGG / OPUS），文档补上实测表与 DSD 三段解码原理。</span>
+          <span class="en">Nine formats measured one by one (DSF / FLAC / WAV / AIFF / WV / MP3 / M4A / OGG / OPUS), with a results table and the three-stage DSD decode explained in the docs.</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.2</span><span class="d">2026-12-06</span>
+      <ul>
+        <li><span class="zh"><strong>去掉窗口四周的白边</strong>：改用非客户区命中测试做边缘缩放，不再依赖系统厚边框，所以既没白边也能拖边改大小。</span>
+          <span class="en"><strong>No more white frame</strong>: edge resizing now uses hit-testing instead of the system thick frame, so the border is gone and you can still drag an edge to resize.</span></li>
+        <li><span class="zh">修掉最大化和还原时窗口每轮缩 14 像素的问题；标题栏拖动改轮询式，跟手不跳。</span>
+          <span class="en">Fixed the window shrinking 14 px on every maximize/restore cycle; title-bar dragging now polls the cursor, so it tracks the pointer instead of jumping.</span></li>
+        <li><span class="zh">补齐 ctypes 句柄签名，避免 64 位下句柄被截断导致窗口跑到屏幕外。</span>
+          <span class="en">Declared proper ctypes handle signatures, so 64-bit handles no longer get truncated and fling the window off-screen.</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.1</span><span class="d">2026-12-06</span>
+      <ul>
+        <li><span class="zh"><strong>修掉卡顿与无响应</strong>：删掉 6 处实时模糊和 3 个无限循环动画，改实色层次表达玻璃感。</span>
+          <span class="en"><strong>Fixed the stutter and hangs</strong>: removed six live blur filters and three endless animations; depth now comes from solid layers instead.</span></li>
+        <li><span class="zh">点不动的按钮、最大化后缩不回去一起修掉；拖动改系统级方案，150% 缩放下也准。</span>
+          <span class="en">Unclickable buttons and a maximize that could not restore are both fixed; dragging is now system-level and stays accurate at 150% scaling.</span></li>
+        <li><span class="zh">js_api 不再暴露 window 对象，启动报错从一屏降到 0；冷启动 3.6 秒降到 1.2 秒（首次仍会被杀软扫一遍）。</span>
+          <span class="en">js_api no longer exposes the window object — startup errors went from a full screen to zero; cold start dropped from 3.6 s to 1.2 s (the very first launch is still scanned by antivirus).</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.0</span><span class="d">2026-12-06</span>
+      <ul>
+        <li><span class="zh"><strong>界面整体换掉</strong>：改用 pywebview（WebView2 渲染），圆角、深色主题、波形可缩放平移、歌词行双击改时间。</span>
+          <span class="en"><strong>New interface</strong>: rebuilt on pywebview (WebView2) — rounded corners, dark theme, zoomable waveform, double-click a lyric line to retime it.</span></li>
+        <li><span class="zh">出单文件安装包：双击安装、可自定义目录、卸载在开始菜单留入口。</span>
+          <span class="en">Ships as a single installer: double-click to install, choose any folder, uninstall from the Start menu.</span></li>
+        <li><span class="zh">自研图标（圆角方块 + 五根声波柱），标题栏、任务栏、安装包用同一套。</span>
+          <span class="en">Custom icon (rounded square with five waveform bars) used consistently in the title bar, taskbar and installer.</span></li>
+      </ul>
+    </div>
 
     <div class="log-item">
       <span class="v">v0.1.2</span><span class="d">2026-12-05</span>

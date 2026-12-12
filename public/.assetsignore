@@ -1,0 +1,4 @@
+# Cloudflare Workers 静态资源单文件上限 25 MiB，安装包 27.4 MiB 放不进。
+# 云上的下载走 /dl/:file 路由 → R2（handleDownload 里 status!==404 才用磁盘）。
+# NorthFlank 用 Dockerfile 构建，COPY public 不受这个文件影响。
+dl/
