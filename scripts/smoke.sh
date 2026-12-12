@@ -78,6 +78,8 @@ if echo "$R" | grep -q 'ticket_email\|resend_key\|mail_from'; then bad "/api/sta
 c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: la_admin=%' "$BASE/admin/api/me"); is "畸形 Cookie 不再 500" "$c" 401
 c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/tickets" -H 'Content-Type: multipart/form-data; boundary=zz' --data-binary 'not-a-form'); is "畸形 multipart" "$c" 400
 c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/dl/%zz"); is "非法文件名编码" "$c" 400
+c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/files/..%2Fsecret"); is "R2 静态路径穿越" "$c" 400
+c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/files/x.png"); is "R2 静态文件拒绝 POST" "$c" 405
 c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/admin/api/tickets"); is "未登录访问列表" "$c" 401
 c=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/admin/api/analytics/overview"); is "未登录访问分析" "$c" 401
 SMOKE_IP="10.66.$RANDOM.$RANDOM"

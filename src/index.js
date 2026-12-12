@@ -1,7 +1,8 @@
 /**
  * LyricAlign 站点 Worker。
  *
- *   /dl/:file            → R2 取安装包（私有桶，无密钥，支持 Range）
+ *   /dl/:file            → R2_BASE 优先，public/dl 本地回退（支持 Range/HEAD）
+ *   /files/:path         → R2 静态图片/文档的同源代理（支持 Range/HEAD）
  *   /api/tickets         → 新建工单（multipart，可带日志附件）
  *   /api/ticket/:id      → 凭工单号查询
  *   /api/ticket/:id/att/:i → 凭工单号取附件
@@ -36,6 +37,8 @@ import {
 } from "./lib/auth.js";
 
 const ALLOW_DL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(exe|7z|zip|msi|dmg|AppImage)$/;
+// R2 静态文件：允许子目录、扩展名不限；拒绝空格/引号/查询串，再单独拒 .. 段。
+const ALLOW_FILE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$/;
 const TICKET_RE = /^LA-\d{6}-[A-Z0-9]{4,8}$/;
 
 const ALLOWED_METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
@@ -185,9 +188,11 @@ async function fromBucket(bucket, name, request) {
   return new Response(obj.body, { status: 200, headers: fileHeaders(name, obj.size, obj.httpEtag) });
 }
 
-async function fromUrl(base, name) {
-  // 纵深防御：base 来自服务端 env，name 已过 ALLOW_DL。这里再把解析后的目标
-  // 锁死在配置的 origin + 路径下，避免以后放宽文件名规则时变成 SSRF。
+async function fromUrl(base, name, request, opts = {}) {
+  const download = opts.download !== false;
+
+  // 纵深防御：base 来自服务端 env，name 已经过 ALLOW_DL / ALLOW_FILE。
+  // 这里再把解析后的目标锁死在配置的 origin + 路径下，避免以后放宽文件名规则时变成 SSRF。
   let baseUrl;
   try {
     baseUrl = new URL(base.endsWith("/") ? base : base + "/");
@@ -202,35 +207,123 @@ async function fromUrl(base, name) {
     return page(400, "文件名不合法。", "Invalid file name.");
   }
 
-  const upstream = await fetch(target, {
-    cf: { cacheEverything: true, cacheTtl: 31536000 },
-    headers: { "user-agent": "LyricAlign-Worker-Proxy" },
-  });
-  if (!upstream.ok) {
-    return page(upstream.status === 404 ? 404 : 502, `安装包 <code>${name}</code> 找不到。`, `Installer <code>${name}</code> was not found.`);
+  // Range / 条件请求要透传给 R2；否则大文件每次都会整包拉，206/304 也丢了。
+  const headers = { "user-agent": "LyricAlign-R2-Proxy" };
+  const range = request.headers.get("range");
+  if (range) headers.range = range;
+  const inm = request.headers.get("if-none-match");
+  if (inm) headers["if-none-match"] = inm;
+  const ims = request.headers.get("if-modified-since");
+  if (ims) headers["if-modified-since"] = ims;
+
+  let upstream;
+  try {
+    upstream = await fetch(target, {
+      method: request.method === "HEAD" ? "HEAD" : "GET",
+      headers,
+      cf: { cacheEverything: true, cacheTtl: 31536000 },
+    });
+  } catch {
+    return page(502, "对象存储暂时不可用。", "Object storage is temporarily unavailable.");
   }
-  const h = fileHeaders(name, upstream.headers.get("content-length"), upstream.headers.get("etag"));
-  h.delete("set-cookie");
-  return new Response(upstream.body, { status: 200, headers: h });
+
+  if (upstream.status === 304) {
+    const h = relayHeaders(upstream, name, download);
+    h.delete("content-length");
+    return new Response(null, { status: 304, headers: h });
+  }
+  if (upstream.status === 206) {
+    return new Response(request.method === "HEAD" ? null : upstream.body, {
+      status: 206,
+      headers: relayHeaders(upstream, name, download),
+    });
+  }
+  if (upstream.ok) {
+    return new Response(request.method === "HEAD" ? null : upstream.body, {
+      status: 200,
+      headers: relayHeaders(upstream, name, download),
+    });
+  }
+  if (upstream.status === 404) {
+    return page(404, `文件 <code>${name}</code> 在对象存储里找不到。`, `File <code>${name}</code> was not found.`);
+  }
+  return page(upstream.status === 403 ? 403 : 502, "对象存储返回了错误。", "Object storage returned an error.");
+}
+
+const R2_TYPES = {
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
+  gif: "image/gif", svg: "image/svg+xml", ico: "image/x-icon", avif: "image/avif",
+  pdf: "application/pdf", txt: "text/plain; charset=utf-8",
+  json: "application/json; charset=utf-8", zip: "application/zip",
+  "7z": "application/x-7z-compressed", mp4: "video/mp4", webm: "video/webm",
+  mp3: "audio/mpeg", wav: "audio/wav", lrc: "text/plain; charset=utf-8",
+};
+
+function extType(name) {
+  const s = String(name || "");
+  const dot = s.lastIndexOf(".");
+  if (dot < 0) return "application/octet-stream";
+  return R2_TYPES[s.slice(dot + 1).toLowerCase()] || "application/octet-stream";
+}
+
+/** 把 R2 的响应头转成浏览器能直接吃的形状；下载强制 octet-stream + attachment。 */
+function relayHeaders(upstream, name, download) {
+  const h = new Headers();
+  const ct = upstream.headers.get("content-type");
+  const generic = !ct || ct === "application/octet-stream" || ct === "binary/octet-stream";
+  h.set("content-type", download ? "application/octet-stream" : (generic ? extType(name) : ct));
+  if (download) h.set("content-disposition", `attachment; filename="${name}"`);
+  const len = upstream.headers.get("content-length");
+  if (len) h.set("content-length", len);
+  const etag = upstream.headers.get("etag");
+  if (etag) h.set("etag", etag);
+  const lm = upstream.headers.get("last-modified");
+  if (lm) h.set("last-modified", lm);
+  const cr = upstream.headers.get("content-range");
+  if (cr) h.set("content-range", cr);
+  const cd = upstream.headers.get("content-disposition");
+  if (!download && cd) h.set("content-disposition", cd);
+  h.set("accept-ranges", "bytes");
+  h.set("x-content-type-options", "nosniff");
+  h.set("cache-control", download
+    ? "public, max-age=31536000, immutable"
+    : (upstream.headers.get("cache-control") || "public, max-age=86400"));
+  return h;
 }
 
 async function handleDownload(name, env, request) {
   if (!ALLOW_DL.test(name)) return page(400, "文件名不合法。", "Invalid file name。".replace("。", "."));
 
-  // Node 部署（NorthFlank）：安装包就放在 public/dl/ 里，由静态服务直接发，带 Range/ETag。
-  // Cloudflare 上没有 public/dl 目录，这里会 404，继续走 R2，两条路互不影响。
+  const base = (env.R2_BASE || "").replace(/\/+$/, "");
+  let r2miss = null;
+
+  // 生产 NorthFlank：R2 优先。public/dl 只作为「还没传完」时的本地回退，
+  // 确认 R2 上有文件后可以把这个 exe 从仓库里删掉。
+  if (base) {
+    const r = await fromUrl(base, name, request, { download: true });
+    if (r.status !== 404) return r;
+    r2miss = r;
+  }
+
+  // 本地磁盘（Docker 镜像里的 public/dl）
   if (env.DL_FROM_DISK && env.ASSETS) {
     const localReq = localAssetRequest(request, new URL(request.url));
     const local = await env.ASSETS.fetch(localReq);
     if (local.status !== 404) return local;
   }
 
-  if (env.BUCKET && typeof env.BUCKET.get === "function") return fromBucket(env.BUCKET, name, request);
-  const base = (env.R2_BASE || "").replace(/\/+$/, "");
-  if (!base) {
-    return page(503, "站点还没接对象存储：绑定 R2 桶（变量名 <code>BUCKET</code>）或设置 <code>R2_BASE</code>。", "No storage attached: bind an R2 bucket named BUCKET or set R2_BASE.");
+  // Cloudflare Worker 的 R2 binding（历史/本地；不再部署）
+  if (!env.DL_FROM_DISK && env.BUCKET && typeof env.BUCKET.get === "function") {
+    return fromBucket(env.BUCKET, name, request);
   }
-  return fromUrl(base, name);
+
+  if (r2miss) return r2miss;
+
+  return page(
+    503,
+    "站点还没接对象存储：设置 <code>R2_BASE</code> 指向公开 R2 域名，或把文件放进 <code>public/dl/</code>。",
+    "No object storage: set R2_BASE or put the file in public/dl/."
+  );
 }
 
 /* ------------------------------ 管理端 ------------------------------ */
@@ -509,6 +602,27 @@ async function handle(request, env, ctx) {
           if (startsAtZero) inBackground(ctx, recordDownload(env, req, name, r.status));
         }
         return r;
+      }
+
+      // R2 静态文件（图片 / 文档）：同源代理，避免把 R2 域名写进 CSP 和 HTML。
+      // 只读；名字先过 ALLOW_FILE，再拒 .. 段，fromUrl 还会锁 origin + 路径前缀。
+      const files = path.match(/^\/files\/(.+)$/);
+      if (files) {
+        if (method !== "GET" && method !== "HEAD") {
+          return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD" } });
+        }
+        let name;
+        try {
+          name = decodeURIComponent(files[1]);
+        } catch {
+          return fail(400, "bad_file", "文件名不合法");
+        }
+        if (!ALLOW_FILE.test(name) || name.split("/").includes("..")) {
+          return fail(400, "bad_file", "文件名不合法");
+        }
+        const base = (env.R2_BASE || "").replace(/\/+$/, "");
+        if (!base) return fail(503, "r2_unconfigured", "R2_BASE 未配置");
+        return fromUrl(base, name, req, { download: false });
       }
 
       // 数据库没连上时，接口要明确说「没配库」，而不是抛 500 让人猜。
