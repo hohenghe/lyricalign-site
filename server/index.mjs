@@ -33,9 +33,18 @@ const PORT = Number(process.env.PORT || 10000);
  * 之前代码优先信它，结果 canonical / og:url / sitemap 里的域名可以被任意改写。
  * 现在只用 Host（ingress 会写回真实域名），并且再过一遍白名单。
  */
-const DEFAULT_HOST = "lyrics.cc.cd";
+const DEFAULT_HOST = "lyricsstudio.live";
 const ALLOWED_HOSTS = new Set(
-  ["lyrics.cc.cd", "www.lyrics.cc.cd", "localhost", "127.0.0.1", "[::1]"].concat(
+  [
+    "lyricsstudio.live",
+    "www.lyricsstudio.live",
+    // 旧域名保留一段时间，方便过渡/回滚；新域名是默认值。
+    "lyrics.cc.cd",
+    "www.lyrics.cc.cd",
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+  ].concat(
     (process.env.ALLOWED_HOSTS || "")
       .split(",")
       .map((s) => s.trim().toLowerCase())

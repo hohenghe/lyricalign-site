@@ -637,6 +637,8 @@ export function channelOf(host) {
   const h = String(host || "").toLowerCase().replace(/^www\./, "");
   if (!h) return "direct";
   if (
+    h === "lyricsstudio.live" ||
+    h.endsWith(".lyricsstudio.live") ||
     h === "lyrics.cc.cd" ||
     h.endsWith(".lyricalign.com") ||
     h === "lyricalign.com" ||
