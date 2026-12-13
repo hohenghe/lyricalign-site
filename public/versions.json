@@ -1,12 +1,22 @@
 {
   "dl_base": "dl",
-  "version": "v0.2.4",
-  "file": "LyricAlign-Setup-0.2.4.exe",
-  "size": 28935125,
+  "version": "v0.2.5",
+  "file": "LyricAlign-Setup-0.2.5.exe",
+  "size": 28934762,
   "date": "2026-12-13",
-  "sha256": "f278c0024fc74e714a16a41d754794636c19fa70142de2fe91dc14570e45ca6f",
+  "sha256": "9f52eb8b6feea6f0dd903fda8c7f62cad4a19139f30ffe82903d12ebfc6a1f39",
   "platform": "windows-x64",
   "all": [
+    {
+      "version": "v0.2.5",
+      "date": "2026-12-13",
+      "file": "LyricAlign-Setup-0.2.5.exe",
+      "size": 28934762,
+      "sha256": "9f52eb8b6feea6f0dd903fda8c7f62cad4a19139f30ffe82903d12ebfc6a1f39",
+      "platform": "windows-x64",
+      "notes_zh": "模型名可手动填写/覆盖（留空仍自动识别）；安装器检测到旧版本时沿用原目录、跳过目录页，直接覆盖升级；补齐旧版 0.1.2 归档下载。",
+      "notes_en": "The model name can now be typed/overridden (blank still auto-detects). When an older install exists the installer reuses its folder, skips the folder page and overwrites in place. The 0.1.2 archive is available again."
+    },
     {
       "version": "v0.2.4",
       "date": "2026-12-13",
@@ -37,10 +47,10 @@
     },
     {
       "version": "v0.1.2",
-      "file": "LyricAlign-v0.1.2.7z",
+      "file": "LyricAlign-v0.1.2.zip",
       "date": "2026-12-05",
-      "size": 25208431,
-      "sha256": "de0ca7c3aa6e5d34c1b39026cc319536f9b37da46dcb39beb63fb0aa2b7eb50d",
+      "size": 34383718,
+      "sha256": "b8d028ed30e6681d0930759be8a97b5eac0073f39673f83b9f6d501e1b7cfd63",
       "notes_zh": "校对只改字、对轴先校对再贴时间；听审并发 3 路；旧版 tkinter 界面。",
       "notes_en": "Proofread edits text only; Align proofreads first then re-times. Parallel listening. Legacy tkinter UI."
     }

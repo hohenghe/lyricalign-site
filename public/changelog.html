@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.4，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
+<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.5，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
 <title>更新日志 | LyricAlign 歌词对齐工具</title>
 <link rel="canonical" href="__ORIGIN__/changelog.html">
 <meta name="robots" content="index,follow">
@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="LyricAlign">
 <meta property="og:url" content="__ORIGIN__/changelog.html">
 <meta property="og:title" content="更新日志 | LyricAlign 歌词对齐工具">
-<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.4，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
+<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.5，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
 <meta property="og:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,7 +56,19 @@
   <div class="wrap" style="max-width:820px">
 
     <div class="log-item">
-      <span class="v">v0.2.4</span><span class="new">最新</span><span class="d">2026-12-13</span>
+      <span class="v">v0.2.5</span><span class="new">最新</span><span class="d">2026-12-13</span>
+      <ul>
+        <li><span class="zh"><strong>模型名可以手动改</strong>：设置里新增「模型」输入框，留空仍然自动识别；自动挑错时可以直接填 <code>qwen3.8-omni-flash</code> 这类型号，点「测试连接」还能从端点返回的模型列表里选。</span>
+          <span class="en"><strong>Model name is editable</strong>: a new "Model" field in Settings. Leave it blank to keep auto-detection, or type an exact model such as <code>qwen3.8-omni-flash</code>. "Test connection" also fills the suggestions from the endpoint.</span></li>
+        <li><span class="zh"><strong>升级直接覆盖旧版本</strong>：安装器检测到已安装的 LyricAlign 时，沿用原来的安装目录并跳过目录选择页，直接替换文件；全新安装仍然显示目录页。</span>
+          <span class="en"><strong>In-place upgrades</strong>: when an existing LyricAlign install is detected, the installer reuses its folder, skips the folder page and overwrites the files. A fresh install still shows the folder page.</span></li>
+        <li><span class="zh">补齐旧版归档：0.1.2 的官方发布包（zip）重新上传到 R2，下载页“所有版本”里的链接恢复可用。</span>
+          <span class="en">Old archive restored: the official 0.1.2 release zip is back on R2, so the "All versions" link works again.</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.4</span><span class="d">2026-12-13</span>
       <ul>
         <li><span class="zh"><strong>设置简化</strong>：只填 API 地址和 API Key，服务商类型与能听音频的模型自动识别；Gemini 官方地址留空即可。端点不认当前音频字段时会自动换一种再试。</span>
           <span class="en"><strong>Simpler settings</strong>: enter only the API URL and key — the provider type and an audio-capable model are detected automatically (leave the URL blank for Gemini official). If the endpoint rejects one audio field, the app retries with another.</span></li>
