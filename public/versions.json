@@ -1,12 +1,22 @@
 {
   "dl_base": "dl",
-  "version": "v0.2.6",
-  "file": "LyricAlign-Setup-0.2.6.exe",
-  "size": 28941305,
+  "version": "v0.2.7",
+  "file": "LyricAlign-Setup-0.2.7.exe",
+  "size": 28936700,
   "date": "2026-12-13",
-  "sha256": "5ae25962dbdd5e5e88b825dd94a3bb19a20f03cb6dd66943406a33d5360c793b",
+  "sha256": "25a828e9bb5730a543b982c4481cb4b2d12a47f48894236a57220be8f4b9712c",
   "platform": "windows-x64",
   "all": [
+    {
+      "version": "v0.2.7",
+      "date": "2026-12-13",
+      "file": "LyricAlign-Setup-0.2.7.exe",
+      "size": 28936700,
+      "sha256": "25a828e9bb5730a543b982c4481cb4b2d12a47f48894236a57220be8f4b9712c",
+      "platform": "windows-x64",
+      "notes_zh": "自动挑模型排除 ASR / 文件转写 / TTS 模型，避免把 qwen-audio-*-asr-* 这类只做转写的模型当成音频对话模型；设置里对已存的转写模型给出警告。新增 logs/api_calls.log（每次 CALL / OK / FAIL / CACHE）和 logs/app.log（界面日志落盘），失败原因不再只闪一下进度条。",
+      "notes_en": "Model auto-pick now excludes ASR / file-transcription / TTS models, so models like qwen-audio-*-asr-* are no longer mistaken for audio-chat models; Settings warns when such a model is already saved. New logs/api_calls.log records every CALL/OK/FAIL/CACHE, and logs/app.log persists UI messages, so failures no longer vanish with the progress line."
+    },
     {
       "version": "v0.2.6",
       "date": "2026-12-13",
