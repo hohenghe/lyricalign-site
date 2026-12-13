@@ -1,12 +1,22 @@
 {
   "dl_base": "dl",
-  "version": "v0.2.3",
-  "file": "LyricAlign-Setup-0.2.3.exe",
-  "size": 28735571,
-  "date": "2026-12-06",
-  "sha256": "19027487c8db49d442603da1d0b9dc395e04b71231ee650b48d1f698c62fb363",
+  "version": "v0.2.4",
+  "file": "LyricAlign-Setup-0.2.4.exe",
+  "size": 28935125,
+  "date": "2026-12-13",
+  "sha256": "f278c0024fc74e714a16a41d754794636c19fa70142de2fe91dc14570e45ca6f",
   "platform": "windows-x64",
   "all": [
+    {
+      "version": "v0.2.4",
+      "date": "2026-12-13",
+      "file": "LyricAlign-Setup-0.2.4.exe",
+      "size": 28935125,
+      "sha256": "f278c0024fc74e714a16a41d754794636c19fa70142de2fe91dc14570e45ca6f",
+      "platform": "windows-x64",
+      "notes_zh": "设置只填 API 地址和 Key，服务商与音频模型自动识别；再次获取歌词直接覆盖，不再生成 .bak/.meta.json；安装向导在升级时也会显示目录选择页。",
+      "notes_en": "Settings now needs only the API URL and key — provider and audio model are detected automatically. Re-fetching lyrics overwrites in place without .bak/.meta.json, and the installer shows the folder page on upgrades too."
+    },
     {
       "version": "v0.2.3",
       "date": "2026-12-06",

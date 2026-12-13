@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.3，包括原生 DSD 解码、时间轴吸附修正、应用内反馈与窗口性能优化。">
+<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.4，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
 <title>更新日志 | LyricAlign 歌词对齐工具</title>
 <link rel="canonical" href="__ORIGIN__/changelog.html">
 <meta name="robots" content="index,follow">
@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="LyricAlign">
 <meta property="og:url" content="__ORIGIN__/changelog.html">
 <meta property="og:title" content="更新日志 | LyricAlign 歌词对齐工具">
-<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.3，包括原生 DSD 解码、时间轴吸附修正、应用内反馈与窗口性能优化。">
+<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.4，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
 <meta property="og:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,7 +56,19 @@
   <div class="wrap" style="max-width:820px">
 
     <div class="log-item">
-      <span class="v">v0.2.3</span><span class="new">最新</span><span class="d">2026-12-06</span>
+      <span class="v">v0.2.4</span><span class="new">最新</span><span class="d">2026-12-13</span>
+      <ul>
+        <li><span class="zh"><strong>设置简化</strong>：只填 API 地址和 API Key，服务商类型与能听音频的模型自动识别；Gemini 官方地址留空即可。端点不认当前音频字段时会自动换一种再试。</span>
+          <span class="en"><strong>Simpler settings</strong>: enter only the API URL and key — the provider type and an audio-capable model are detected automatically (leave the URL blank for Gemini official). If the endpoint rejects one audio field, the app retries with another.</span></li>
+        <li><span class="zh"><strong>再次获取歌词直接覆盖</strong>：不再跳过、不再询问，也不在音乐目录里生成 <code>.bak-时间戳</code> 或 <code>.meta.json</code>；来源信息仍记在应用自己的状态文件里。</span>
+          <span class="en"><strong>Re-fetching lyrics overwrites in place</strong>: no skip, no prompt, no <code>.bak-&lt;timestamp&gt;</code> or <code>.meta.json</code> left beside the song. Source metadata stays in the app's own state file.</span></li>
+        <li><span class="zh"><strong>安装向导</strong>：显式打开目录选择页，覆盖升级时也能改安装位置；卸载仍由开始菜单的「卸载 LyricAlign」和 <code>unins000.exe</code> 完成。</span>
+          <span class="en"><strong>Installer</strong>: the folder page is now always shown, including during upgrades. Uninstall remains available from the Start-menu entry and <code>unins000.exe</code>.</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.3</span><span class="d">2026-12-06</span>
       <ul>
         <li><span class="zh"><strong>应用内反馈</strong>：标题栏加了气泡按钮，填标题和内容就能提交；运行日志自动脱敏附带，提交后当场给出工单号，凭号可在网页查回复。</span>
           <span class="en"><strong>In-app feedback</strong>: a bubble button in the title bar — give a subject and body; the run log is scrubbed and attached automatically, and you get a ticket ID on the spot to look up the reply later.</span></li>
