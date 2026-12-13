@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.5，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
+<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.6，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化、批量处理与安装向导改进。">
 <title>更新日志 | LyricAlign 歌词对齐工具</title>
 <link rel="canonical" href="__ORIGIN__/changelog.html">
 <meta name="robots" content="index,follow">
@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="LyricAlign">
 <meta property="og:url" content="__ORIGIN__/changelog.html">
 <meta property="og:title" content="更新日志 | LyricAlign 歌词对齐工具">
-<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.5，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化与安装向导改进。">
+<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.6，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化、批量处理与安装向导改进。">
 <meta property="og:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,7 +56,17 @@
   <div class="wrap" style="max-width:820px">
 
     <div class="log-item">
-      <span class="v">v0.2.5</span><span class="new">最新</span><span class="d">2026-12-13</span>
+      <span class="v">v0.2.6</span><span class="new">最新</span><span class="d">2026-12-13</span>
+      <ul>
+        <li><span class="zh"><strong>批量处理</strong>：操作行新增「全队列」开关。勾选后，「准备 / 估算」「添加歌词」「校对 / 听译」「对轴」都会处理队列里的全部歌曲，进度显示第 k/N 首；校对/对轴的整批费用只确认一次。</span>
+          <span class="en"><strong>Batch processing</strong>: a new "whole queue" switch in the action bar. With it on, Prepare, Fetch lyrics, Proofread and Align run across every song in the queue, with k/N progress and a single cost confirmation for the whole batch.</span></li>
+        <li><span class="zh"><strong>修复批量误听译</strong>：没被点开过的歌现在会先读入同目录的同名 LRC 再校对/对轴，不会因为内存里还没加载歌词就被当成「没有参考歌词」而整首重听。</span>
+          <span class="en"><strong>Fixed batch transcription fallback</strong>: songs that were never selected now load their existing same-name LRC before proofreading/aligning, instead of being treated as lyric-less and re-transcribed from scratch.</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.5</span><span class="d">2026-12-13</span>
       <ul>
         <li><span class="zh"><strong>模型名可以手动改</strong>：设置里新增「模型」输入框，留空仍然自动识别；自动挑错时可以直接填 <code>qwen3.8-omni-flash</code> 这类型号，点「测试连接」还能从端点返回的模型列表里选。</span>
           <span class="en"><strong>Model name is editable</strong>: a new "Model" field in Settings. Leave it blank to keep auto-detection, or type an exact model such as <code>qwen3.8-omni-flash</code>. "Test connection" also fills the suggestions from the endpoint.</span></li>

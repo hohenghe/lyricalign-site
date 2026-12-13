@@ -1,12 +1,22 @@
 {
   "dl_base": "dl",
-  "version": "v0.2.5",
-  "file": "LyricAlign-Setup-0.2.5.exe",
-  "size": 28934762,
+  "version": "v0.2.6",
+  "file": "LyricAlign-Setup-0.2.6.exe",
+  "size": 28941305,
   "date": "2026-12-13",
-  "sha256": "9f52eb8b6feea6f0dd903fda8c7f62cad4a19139f30ffe82903d12ebfc6a1f39",
+  "sha256": "5ae25962dbdd5e5e88b825dd94a3bb19a20f03cb6dd66943406a33d5360c793b",
   "platform": "windows-x64",
   "all": [
+    {
+      "version": "v0.2.6",
+      "date": "2026-12-13",
+      "file": "LyricAlign-Setup-0.2.6.exe",
+      "size": 28941305,
+      "sha256": "5ae25962dbdd5e5e88b825dd94a3bb19a20f03cb6dd66943406a33d5360c793b",
+      "platform": "windows-x64",
+      "notes_zh": "新增「全队列」开关：准备 / 歌词 / 校对 / 对轴都能批量处理；批量费用一次确认。修复批量时未选中的歌没加载同名 LRC、被误当成「没有歌词」而整首听译的问题。",
+      "notes_en": "New \"whole queue\" switch: prepare, lyrics, proofread and align can all run across the queue, with one cost confirmation for the batch. Fixed unselected songs not loading their existing LRC and being treated as lyric-less."
+    },
     {
       "version": "v0.2.5",
       "date": "2026-12-13",
