@@ -6,12 +6,15 @@ export async function bump(env, kind, key = "-") {
     const d = dayKey();
     await env.DB.prepare(
       `INSERT INTO metrics (day, kind, key, hits) VALUES (?, ?, ?, 1)
-       ON CONFLICT(day, kind, key) DO UPDATE SET hits = hits + 1`
+       ON CONFLICT(day, kind, key) DO UPDATE SET hits = metrics.hits + 1`
     )
       .bind(d, kind, String(key).slice(0, 120))
       .run();
-  } catch {
-    /* 统计是附赠，失败不报错 */
+  } catch (e) {
+    /* 统计是附赠，失败不影响主流程；但不能静默吞掉：
+       Postgres 的 ON CONFLICT DO UPDATE 里未限定的 hits 会和 excluded 歧义
+       （column reference "hits" is ambiguous），SQLite/D1 不报错，所以只有生产中招。 */
+    console.error("metrics bump failed:", kind, e && e.message);
   }
 }
 
