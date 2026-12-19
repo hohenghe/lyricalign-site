@@ -7,6 +7,8 @@
   var KEY = "la-theme";
   var root = document.documentElement;
   var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var animTimer = 0;
 
   function stored() {
     try {
@@ -35,14 +37,22 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t === "dark" ? "#0f1115" : "#ffffff");
   }
-  function apply(theme) {
+  /* 临时开启颜色过渡：只在真正切换主题时调用，首屏加载不加类。 */
+  function animate() {
+    if ((reduce && reduce.matches) || !root.classList) return;
+    root.classList.add("theme-anim");
+    clearTimeout(animTimer);
+    animTimer = setTimeout(function () { root.classList.remove("theme-anim"); }, 420);
+  }
+  function apply(theme, animateChange) {
+    if (animateChange && theme !== current()) animate();
     root.dataset.theme = theme;
     sync();
   }
   function toggle() {
     var next = current() === "dark" ? "light" : "dark";
     try { localStorage.setItem(KEY, next); } catch (e) {}
-    apply(next);
+    apply(next, true);
   }
 
   apply(preferred());
@@ -61,13 +71,13 @@
     });
   }
   if (media) {
-    var onScheme = function () { if (!stored()) apply(preferred()); };
+    var onScheme = function () { if (!stored()) apply(preferred(), true); };
     if (media.addEventListener) media.addEventListener("change", onScheme);
     else if (media.addListener) media.addListener(onScheme);
   }
   window.addEventListener("storage", function (ev) {
     if (ev.key === KEY && (ev.newValue === "dark" || ev.newValue === "light")) {
-      apply(ev.newValue);
+      apply(ev.newValue, true);
     }
   });
 })();

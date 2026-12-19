@@ -217,7 +217,7 @@ section.tight { padding: 72px 0; }
 }
 .theme-btn:hover { color: var(--ink); border-color: var(--ink-subtle); }
 .theme-btn svg { width: 13px; height: 13px; }
-.theme-toggle svg { width: 14px; height: 14px; flex: none; }
+.theme-toggle svg { width: 14px; height: 14px; flex: none; transform-origin: center; }
 
 /* 亮色时显示月亮（切到暗色），暗色时显示太阳（切到亮色） */
 .theme-toggle .i-sun { display: none; }
@@ -226,6 +226,28 @@ html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
 .theme-toggle .when-dark { display: none; }
 html[data-theme="dark"] .theme-toggle .when-light { display: none; }
 html[data-theme="dark"] .theme-toggle .when-dark { display: inline; }
+
+/* 切换主题时临时加上 .theme-anim（theme.js 在手动切换 / 系统主题变化时添加），
+   让整页颜色平滑过渡，而不是瞬间跳色；首次加载不触发，避免闪一下。 */
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 0.38s ease,
+    border-color 0.38s ease,
+    color 0.38s ease,
+    fill 0.38s ease,
+    stroke 0.38s ease,
+    box-shadow 0.38s ease,
+    outline-color 0.38s ease !important;
+  transition-delay: 0s !important;
+}
+@keyframes theme-icon-in {
+  from { opacity: 0; transform: rotate(-80deg) scale(0.5); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+html.theme-anim .theme-toggle svg { animation: theme-icon-in 0.38s ease; }
 
 /* ---------- Hero ---------- */
 .hero { padding: 84px 0 64px; }
@@ -752,6 +774,10 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+  html.theme-anim,
+  html.theme-anim *,
+  html.theme-anim *::before,
+  html.theme-anim *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
 
