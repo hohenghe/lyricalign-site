@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <title>流量来源 · LyricAlign 后台</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=14">
-<link rel="stylesheet" href="/assets/admin.css?v=6">
+<script src="/assets/theme.js?v=1"></script>
+<link rel="stylesheet" href="/assets/style.css?v=15">
+<link rel="stylesheet" href="/assets/admin.css?v=7">
 </head>
 <body data-page="traffic">
 <div class="adm-shell">
@@ -35,6 +37,11 @@
           <button type="button" data-days="90">90 天</button>
           <button type="button" data-days="365">1 年</button>
         </div>
+        <button class="btn btn-sm theme-toggle" id="themeBtn" type="button" aria-label="切换到暗色模式" title="切换到暗色模式">
+          <svg class="i-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="when-light">切换到暗色</span><span class="when-dark">切换到亮色</span>
+        </button>
         <button class="btn btn-sm" id="refreshBtn" type="button">刷新</button>
         <button class="btn btn-sm" id="logoutBtn" type="button">退出</button>
       </div>

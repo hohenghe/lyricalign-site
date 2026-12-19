@@ -77,7 +77,8 @@
 }
 </script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<script src="/assets/theme.js?v=1"></script>
+<link rel="stylesheet" href="assets/style.css?v=15">
 <script src="/assets/clarity.js?v=1" defer></script>
 </head>
 <body>
@@ -101,7 +102,13 @@
     <a class="btn btn-primary btn-sm nav-cta" href="download.html">
       <span class="zh">下载</span><span class="en">Download</span>
     </a>
-    <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+    <div class="top-tools">
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+      <button class="theme-btn theme-toggle" id="themeBtn" type="button" aria-label="切换到暗色模式" title="切换到暗色模式">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
