@@ -154,7 +154,7 @@
   LA.coverageText = function (cov) {
     if (!cov) return "";
     if (!cov.eventsReady) {
-      return "访问明细表还没建：先在 D1 / Postgres 执行 schema.sql，之后的新访问才会进入来源地与机器人统计。历史曲线不受影响。";
+      return "访问明细表还没建；服务启动时自动建表后，新访问会进入来源地与机器人统计。";
     }
     if (!cov.firstEventDay) {
       return "访问明细从本次上线后开始采集；下载曲线包含更早的按天计数（旧版按请求计数，新统计按访客去重）。";
@@ -190,7 +190,7 @@
       var msg = LA.$("lmsg");
       var btn = LA.$("loginBtn");
       if (!pw || !pw.value) {
-        if (msg) { msg.textContent = "请输入密码"; msg.className = "msg err"; }
+        if (msg) { msg.textContent = "请输入管理密码"; msg.className = "msg err"; }
         return;
       }
       if (btn) btn.disabled = true;

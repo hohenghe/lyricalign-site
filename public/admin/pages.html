@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>页面点击 · LyricAlign 后台</title>
+<title>页面访问 · LyricAlign 后台</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css?v=14">
@@ -16,7 +16,7 @@
     <nav>
       <a href="/admin/"><i class="dot"></i>概览</a>
       <a href="/admin/traffic.html"><i class="dot"></i>流量来源</a>
-      <a href="/admin/pages.html" class="on"><i class="dot"></i>页面点击</a>
+      <a href="/admin/pages.html" class="on"><i class="dot"></i>页面访问</a>
       <a href="/admin/tickets.html"><i class="dot"></i>工单</a>
     </nav>
     <div class="adm-nav-foot"><a href="/" target="_blank" rel="noopener">打开站点 ↗</a></div>
@@ -25,7 +25,7 @@
   <main class="adm-main">
     <header class="adm-top">
       <div class="adm-title">
-        <h1>页面点击</h1>
+        <h1>页面访问</h1>
         <p class="adm-sub">每个公开页面的访问量、访客与真人 / 机器人拆分 · 按 UTC 日切分</p>
       </div>
       <div class="adm-tools">
@@ -42,7 +42,6 @@
 
     <section class="card login-card" id="loginBox" hidden>
       <h2>登录后台</h2>
-      <p class="muted">密码来自环境变量 ADMIN_PASSWORD，不写在代码里。</p>
       <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="管理密码">
       <div class="msg" id="lmsg"></div>
       <button class="btn btn-primary" id="loginBtn" type="button">登录</button>
@@ -65,7 +64,7 @@
     </div>
   </main>
 </div>
-<script src="/assets/admin-common.js?v=6"></script>
+<script src="/assets/admin-common.js?v=7"></script>
 <script src="/assets/admin-pages.js?v=6"></script>
 </body>
 </html>

@@ -62,7 +62,7 @@
       <div class="field">
         <label><span class="zh">类型</span><span class="en">Type</span></label>
         <div class="radios">
-          <label><input type="radio" name="kind" value="bug" checked><span class="zh">出问题了</span><span class="en">Bug</span></label>
+          <label><input type="radio" name="kind" value="bug" checked><span class="zh">问题反馈</span><span class="en">Bug</span></label>
           <label><input type="radio" name="kind" value="idea"><span class="zh">功能建议</span><span class="en">Idea</span></label>
           <label><input type="radio" name="kind" value="license"><span class="zh">授权 / 购买</span><span class="en">License</span></label>
           <label><input type="radio" name="kind" value="other"><span class="zh">其他</span><span class="en">Other</span></label>
@@ -79,8 +79,8 @@
         <label for="body"><span class="zh">内容</span><span class="en">Details</span></label>
         <textarea class="textarea" id="body" name="body" maxlength="8000" required></textarea>
         <div class="hint">
-          <span class="zh">越具体越好：什么歌、哪一步、看到什么提示。截图里的报错文字可以直接粘贴。</span>
-          <span class="en">The more specific the better: which song, which step, what message you saw.</span>
+          <span class="zh">写清哪首歌、哪一步、看到什么提示。报错文字可以直接粘贴。</span>
+          <span class="en">Say which song, which step, and what message you saw. Error text can be pasted directly.</span>
         </div>
       </div>
 
@@ -89,26 +89,26 @@
         <input class="input" id="contact" name="contact" type="email" maxlength="120"
                placeholder="you@example.com">
         <div class="hint">
-          <span class="zh">留了邮箱我们会抄送一份回复；不留就只能用工单号回来查。</span>
-          <span class="en">Leave it and we'll email a copy. Otherwise come back with the ticket number.</span>
+          <span class="zh">可选，方便我们联系你；回复仍需凭工单号在「查询工单」里查看。</span>
+          <span class="en">Optional, so we can reach you; replies are still viewed with the ticket number under “Check a ticket”.</span>
         </div>
       </div>
 
       <div class="field">
         <label><span class="zh">附件（可选，仅限日志文本）</span><span class="en">Attachments (optional, text logs only)</span></label>
         <div class="drop" id="drop" tabindex="0" role="button">
-          <span class="zh">点这里选文件，或把文件拖进来</span>
-          <span class="en">Click to choose files, or drop them here</span>
+          <span class="zh">拖入日志文件，或选择文件</span>
+          <span class="en">Drop log files here, or choose files</span>
           <div class="hint" style="margin-top:8px">
-            <span class="zh">.log .txt .json .csv .yaml .ini .conf .md，单个 ≤ 2 MB，最多 3 个</span>
-            <span class="en">.log .txt .json .csv .yaml .ini .conf .md — max 2 MB each, 3 files</span>
+            <span class="zh">.log .txt .json .jsonl .csv .tsv .yaml .yml .ini .cfg .conf .md，单个 ≤ 2 MB，最多 3 个</span>
+            <span class="en">.log .txt .json .jsonl .csv .tsv .yaml .yml .ini .cfg .conf .md — max 2 MB each, 3 files</span>
           </div>
         </div>
         <input type="file" id="file" multiple accept=".log,.txt,.json,.jsonl,.csv,.tsv,.yaml,.yml,.ini,.cfg,.conf,.md" hidden>
         <ul class="files" id="files"></ul>
         <div class="hint">
-          <span class="zh">出于安全，程序、压缩包、图片、Office 文档一律拒收——只接受纯文本日志。</span>
-          <span class="en">Executables, archives, images and Office files are rejected — plain-text logs only.</span>
+          <span class="zh">只接受纯文本日志；程序、压缩包、图片和 Office 文档会被拒收。</span>
+          <span class="en">Plain-text logs only; executables, archives, images and Office files are rejected.</span>
         </div>
       </div>
 
@@ -123,8 +123,8 @@
           <span class="zh">提交</span><span class="en">Send</span>
         </button>
         <span class="hint" style="margin:0">
-          <span class="zh">匿名提交，不记录 IP 原文（只存哈希用于限流）。</span>
-          <span class="en">Anonymous: raw IP is never stored, only a hash for rate limiting.</span>
+          <span class="zh">匿名提交：不保存 IP 地址，只保存它的哈希用于限流。</span>
+          <span class="en">Anonymous: no IP address is stored, only a hash for rate limiting.</span>
         </span>
       </div>
     </form>
@@ -133,8 +133,8 @@
       <p style="margin:0 0 10px"><span class="zh">已收到，工单号：</span><span class="en">Received. Your ticket number:</span></p>
       <p class="ticket-id" id="tid">—</p>
       <p class="hint" style="margin-top:10px">
-        <span class="zh">记下它，回来在「查询工单」里粘贴就能看回复。丢了就找不回来了。</span>
-        <span class="en">Save it — paste it into “Check a ticket” to see replies. It can't be recovered.</span>
+        <span class="zh">记下工单号，之后在「查询工单」里查看回复。工单号丢失后无法找回。</span>
+        <span class="en">Save this number to check replies under “Check a ticket”. It cannot be recovered if lost.</span>
       </p>
       <div style="display:flex;gap:10px;margin-top:16px">
         <button class="btn" type="button" id="copyBtn"><span class="zh">复制工单号</span><span class="en">Copy</span></button>
@@ -147,7 +147,7 @@
   <section id="pane-lookup" class="glass card-pad" style="display:none">
     <div class="field">
       <label for="qid"><span class="zh">工单号</span><span class="en">Ticket number</span></label>
-      <input class="input" id="qid" placeholder="LA-261206-K7M2A" autocomplete="off" spellcheck="false"
+      <input class="input" id="qid" placeholder="LA-261212-ABCD2345" autocomplete="off" spellcheck="false"
              data-clarity-mask="true"
              style="font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase">
     </div>
@@ -168,6 +168,6 @@
   </div>
 </footer>
 
-<script src="assets/feedback.js?v=12" defer></script>
+<script src="assets/feedback.js?v=13" defer></script>
 </body>
 </html>

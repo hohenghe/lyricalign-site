@@ -3,6 +3,7 @@
   "use strict";
 
   var STATUS = { open: "处理中", replied: "已回复", closed: "已关闭" };
+  var KIND = { bug: "问题反馈", idea: "功能建议", license: "授权 / 购买", other: "其他" };
   var state = { page: 1, status: "all", q: "", total: 0, cur: null };
 
   function $(id) { return document.getElementById(id); }
@@ -41,7 +42,7 @@
           '<span class="badge-s ' + LA.esc(t.status) + '">' + LA.esc(STATUS[t.status] || t.status) + "</span></div>" +
           '<div class="li-meta"><span class="li-id">' + LA.esc(t.id) + "</span><span>" + fmt(t.created_at) + "</span>" +
           "<span>" + LA.esc(t.kindZh || t.kind) + "</span>" +
-          (t.attachments && t.attachments.length ? "<span>📎 " + t.attachments.length + "</span>" : "") +
+          (t.attachments && t.attachments.length ? "<span>附件 " + t.attachments.length + "</span>" : "") +
           "</div></div>";
       }).join("");
       Array.prototype.forEach.call(box.querySelectorAll(".list-item"), function (el) {
@@ -69,7 +70,7 @@
       h += '<span class="badge-s ' + LA.esc(t.status) + '">' + LA.esc(STATUS[t.status] || t.status) + "</span></div>";
       h += '<h2 style="font-size:17px;margin:10px 0 6px">' + LA.esc(t.subject) + "</h2>";
       h += '<p style="font-size:12px;color:var(--ink-subtle);margin:0 0 14px">' +
-        fmt(t.created_at) + " · " + LA.esc(t.kind) + (t.platform ? " · " + LA.esc(t.platform) : "") +
+        fmt(t.created_at) + " · " + LA.esc(KIND[t.kind] || t.kindZh || t.kind) + (t.platform ? " · " + LA.esc(t.platform) : "") +
         (t.app_version ? " · v" + LA.esc(t.app_version) : "") +
         (t.contact ? " · " + LA.esc(t.contact) : "") + "</p>";
       h += '<div class="dlg-body">' + LA.esc(t.body) + "</div>";
@@ -104,8 +105,8 @@
       h += '<div style="margin-top:14px"><textarea class="textarea" id="replyBox" style="min-height:100px" placeholder="写回复…"></textarea></div>';
       h += '<div class="row-actions">';
       h += '<button class="btn btn-primary" id="replyBtn" type="button">发送回复</button>';
-      h += '<button class="btn" data-set="open" type="button">标为处理中</button>';
-      h += '<button class="btn" data-set="closed" type="button">关闭</button>';
+      h += '<button class="btn" data-set="open" type="button">改为处理中</button>';
+      h += '<button class="btn" data-set="closed" type="button">关闭工单</button>';
       h += "</div>";
       h += '<div class="msg" id="dmsg"></div>';
       h += "</div>";

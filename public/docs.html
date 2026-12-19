@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>使用文档 · 歌词对齐与 LRC 生成怎么做 | LyricAlign</title>
+<title data-en="Documentation · lyric alignment and LRC generation | LyricAlign">使用文档 · 歌词对齐与 LRC 生成怎么做 | LyricAlign</title>
 <link rel="canonical" href="__ORIGIN__/docs.html">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LyricAlign">
 <meta property="og:url" content="__ORIGIN__/docs.html">
 <meta property="og:title" content="使用文档 · 歌词对齐与 LRC 生成怎么做 | LyricAlign">
-<meta property="og:description" content="LyricAlign 使用文档：三步流程、三个按钮各管什么、批量处理、命令行参数、九种音频格式实测数据，以及 DSD 解码原理与常见问题。">
+<meta property="og:description" content="LyricAlign 使用文档：处理流程、三个按钮各管什么、批量处理、命令行参数、九种音频格式实测数据，以及 DSD 解码原理与常见问题。">
 <meta property="og:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="LyricAlign 使用文档：三步流程、三个按钮各管什么、批量处理、命令行参数、九种音频格式实测数据，以及 DSD 解码原理与常见问题。">
+<meta name="description" content="LyricAlign 使用文档：处理流程、三个按钮各管什么、批量处理、命令行参数、九种音频格式实测数据，以及 DSD 解码原理与常见问题。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=14">
 <script src="/assets/clarity.js?v=1" defer></script>
@@ -56,35 +56,35 @@
   <div class="wrap">
 
     <h2><span class="zh">1 · 安装</span><span class="en">1 · Install</span></h2>
-    <p class="sub"><span class="zh">装好 FFmpeg，然后解压程序。</span><span class="en">Get FFmpeg, then unzip the app.</span></p>
+    <p class="sub"><span class="zh">装好 FFmpeg，再运行安装包。</span><span class="en">Install FFmpeg, then run the installer.</span></p>
     <table>
       <tbody>
         <tr>
           <td style="width:34%"><span class="zh">装 FFmpeg</span><span class="en">Install FFmpeg</span></td>
           <td><code>winget install Gyan.FFmpeg</code><br>
             <span class="zh">装完重开终端，<code>ffmpeg -version</code> 有输出即可。不想装到系统里，也可以把 <code>ffmpeg.exe</code> 放到程序目录。</span>
-            <span class="en">Reopen the terminal; <code>ffmpeg -version</code> should print something. You can also drop <code>ffmpeg.exe</code> next to the app.</span>
+            <span class="en">Reopen the terminal; <code>ffmpeg -version</code> should print something. You can also drop <code>ffmpeg.exe</code> in the app folder.</span>
           </td>
         </tr>
         <tr>
-          <td><span class="zh">解压程序</span><span class="en">Unzip the app</span></td>
+          <td><span class="zh">运行安装包</span><span class="en">Run the installer</span></td>
           <td>
-            <span class="zh">双击 <code>LyricAlign-Setup-0.2.7.exe</code>，选好安装目录，一路下一步。装完在开始菜单和桌面都有入口。</span>
-            <span class="en">Double-click <code>LyricAlign-Setup-0.2.7.exe</code>, choose a folder, click Next. Start-menu and desktop shortcuts are created.</span>
+            <span class="zh">双击 <code>LyricAlign-Setup-0.2.7.exe</code>，选好安装目录，一路下一步。装完在开始菜单有入口，安装时也可以勾选创建桌面图标。</span>
+            <span class="en">Double-click <code>LyricAlign-Setup-0.2.7.exe</code>, choose a folder, click Next. A Start-menu entry is created; you can also tick a desktop icon during setup.</span>
           </td>
         </tr>
         <tr>
           <td><span class="zh">首次启动</span><span class="en">First launch</span></td>
           <td>
-            <span class="zh">双击 <code>LyricAlign.exe</code>，同目录会自动生成 <code>config.json</code>、<code>work\</code>、<code>out\</code>、<code>logs\</code>。</span>
-            <span class="en">Double-click <code>LyricAlign.exe</code>; it creates <code>config.json</code>, <code>work\</code>, <code>out\</code>, <code>logs\</code> beside itself.</span>
+            <span class="zh">双击 <code>LyricAlign.exe</code>，程序目录会自动生成 <code>config.json</code>、<code>work\</code>、<code>out\</code>、<code>logs\</code>。</span>
+            <span class="en">Double-click <code>LyricAlign.exe</code>; it creates <code>config.json</code>, <code>work\</code>, <code>out\</code>, <code>logs\</code> in the app folder.</span>
           </td>
         </tr>
       </tbody>
     </table>
 
     <h2 style="margin-top:44px"><span class="zh">2 · 填 API 设置</span><span class="en">2 · Configure the API</span></h2>
-    <p class="sub"><span class="zh">点右上角「⚙ 设置」。不填也能用本地功能，只是不能云端听审。</span><span class="en">Click ⚙ Settings. Local features work without it; only cloud listening needs a key.</span></p>
+    <p class="sub"><span class="zh">点右上角的设置按钮。不填也能用本地功能，只是不能云端听审。</span><span class="en">Click the Settings button at the top right. Local features work without it; only cloud listening needs a key.</span></p>
     <table>
       <thead>
         <tr>
@@ -93,23 +93,23 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td><span class="zh">服务商</span><span class="en">Provider</span></td>
-          <td><span class="zh">Gemini / OpenAI / 中转（OpenAI 兼容）三个槽位，可各填一套。</span><span class="en">Three slots: Gemini / OpenAI / relay (OpenAI-compatible). Fill whichever you use.</span></td></tr>
-        <tr><td>Base URL</td>
-          <td><span class="zh">OpenAI 兼容端点一般以 <code>/v1</code> 结尾。填错会报 404，程序会提示当前地址。</span><span class="en">OpenAI-compatible endpoints usually end with <code>/v1</code>. A wrong path yields 404 and the app prints the current URL.</span></td></tr>
+        <tr><td><span class="zh">API 地址</span><span class="en">API URL</span></td>
+          <td><span class="zh">填大模型 API 站点；OpenAI 兼容端点一般以 <code>/v1</code> 结尾，Gemini 官方可留空。填错会报 404，程序会提示当前地址。</span><span class="en">Your model API base URL. OpenAI-compatible endpoints usually end with <code>/v1</code>; leave blank for Gemini official. A wrong path yields 404 and the app prints the current URL.</span></td></tr>
         <tr><td>API Key</td>
           <td><span class="zh">只写入本机 <code>config.json</code>。点「测试连接」只会拉模型列表，不产生音频费用。</span><span class="en">Written only to local <code>config.json</code>. “Test connection” just lists models — no audio cost.</span></td></tr>
-        <tr><td><span class="zh">模型名</span><span class="en">Model</span></td>
-          <td><span class="zh">必须是能听音频的模型。列表里没有不代表不能用，以「测试连接」或一次极短试听为准。</span><span class="en">Must accept audio input. Absence from the list does not mean unusable — trust a short test call.</span></td></tr>
-        <tr><td><span class="zh">音频字段</span><span class="en">Audio field</span></td>
-          <td><span class="zh">OpenAI 兼容端点的音频参数格式，常见 <code>input_audio</code>；不确定就逐个试。</span><span class="en">How the endpoint expects audio. <code>input_audio</code> is common; try the others if it fails.</span></td></tr>
+        <tr><td><span class="zh">模型（可选）</span><span class="en">Model (optional)</span></td>
+          <td><span class="zh">留空会自动选一个能听音频的模型，也可以手动填，例如 <code>qwen3.8-omni-flash</code>。名字像 ASR、文件转写或 TTS 的模型会被排除并提示换掉。</span><span class="en">Leave blank to auto-pick an audio-capable model, or type one, e.g. <code>qwen3.8-omni-flash</code>. Names that look like ASR, file-transcription or TTS models are excluded with a warning.</span></td></tr>
         <tr><td><span class="zh">听审并发</span><span class="en">Concurrency</span></td>
-          <td><span class="zh">默认 3 路。撞限流报 429 就降到 2 或 1。</span><span class="en">3 by default. On 429 rate limits, drop to 2 or 1.</span></td></tr>
+          <td><span class="zh">默认 3 路。遇到 429 限流就降到 2 或 1。</span><span class="en">3 by default. On 429 rate limits, drop to 2 or 1.</span></td></tr>
+        <tr><td><span class="zh">预算</span><span class="en">Budget</span></td>
+          <td><span class="zh">单首 / 项目上限，可勾选「不限」。默认只记录花费，不拦截。</span><span class="en">Per-song and per-project caps, or tick “No limit”. By default costs are recorded but not blocked.</span></td></tr>
+        <tr><td><span class="zh">确认</span><span class="en">Confirm</span></td>
+          <td><span class="zh">勾选「每次调用前先问一句」会在云端调用前弹出费用确认，默认开启。</span><span class="en">“Ask before every call” shows a cost confirmation before cloud calls; on by default.</span></td></tr>
       </tbody>
     </table>
 
     <h2 style="margin-top:44px"><span class="zh">3 · 处理一首歌</span><span class="en">3 · Process a song</span></h2>
-    <p class="sub"><span class="zh">三步，每步都能单独停下来检查。</span><span class="en">Three steps, each safe to stop and inspect.</span></p>
+    <p class="sub"><span class="zh">每一步都能单独运行，停下来检查后再继续。</span><span class="en">Every step can run on its own; stop and check before moving on.</span></p>
     <div class="steps">
       <div class="step">
         <h3><span class="zh">准备 / 估算</span><span class="en">Prepare / estimate</span></h3>
@@ -117,12 +117,12 @@
         <span class="en">Pick audio, click this. Local decode, voice detection, slicing, then a cost estimate. Free.</span></p>
       </div>
       <div class="step">
-        <h3><span class="zh">① 添加歌词</span><span class="en">① Add lyrics</span></h3>
-        <p><span class="zh">只下载歌词，不调云端。同目录同名 .lrc，外语歌带译文行。</span>
-        <span class="en">Download only, no cloud. Writes a same-named .lrc; foreign songs get translated lines.</span></p>
+        <h3><span class="zh">添加歌词</span><span class="en">Add lyrics</span></h3>
+        <p><span class="zh">只下载歌词，不调用云端。在音频同目录写入同名 .lrc，外语歌带译文行。</span>
+        <span class="en">Download only, no cloud calls. Writes a same-named .lrc next to the audio; foreign songs get translated lines.</span></p>
       </div>
       <div class="step">
-        <h3><span class="zh">② 校对 / 听译</span><span class="en">② Proofread / transcribe</span></h3>
+        <h3><span class="zh">校对 / 听译</span><span class="en">Proofread / transcribe</span></h3>
         <p><span class="zh">只改文字，不动时间轴。已有歌词就校对，没有就听译并标记来源。</span>
         <span class="en">Text only, timing untouched. Proofreads existing lyrics, or transcribes and tags the source.</span></p>
       </div>
@@ -133,8 +133,8 @@
       </div>
     </div>
     <div class="note">
-      <span class="zh">跑完会同时写三处：<code>out\歌曲名.aligned.lrc</code>（归档）、音频同目录的 <code>歌曲名.lrc</code>（直接可用，原文件备份为 <code>.lrc.bak-时间</code>），以及一份 <code>.report.json</code> 记录每片花了多少。</span>
-      <span class="en">Three outputs are written: <code>out\name.aligned.lrc</code> (archive), <code>name.lrc</code> next to the audio (ready to use, original backed up as <code>.lrc.bak-…</code>), and a <code>.report.json</code> with per-slice costs.</span>
+      <span class="zh">跑完后，<code>out\</code> 里会写入 <code>歌曲名.aligned.lrc</code> 和 <code>歌曲名.report.json</code>（每片费用与结果），音频同目录也会放一份 <code>歌曲名.aligned.lrc</code>。如果同目录已有同名 <code>.lrc</code>，原文件会备份为 <code>.lrc.bak</code> 后替换成新时间轴。</span>
+      <span class="en">After a run, <code>out\</code> receives <code>name.aligned.lrc</code> and <code>name.report.json</code> (per-slice costs and results), and a copy of <code>name.aligned.lrc</code> is placed next to the audio. If a same-named <code>.lrc</code> already exists there, it is backed up as <code>.lrc.bak</code> and replaced with the new timing.</span>
     </div>
 
     <h2 style="margin-top:44px"><span class="zh">4 · 批量</span><span class="en">4 · Batch</span></h2>
@@ -192,7 +192,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td><code>.dsf</code></td><td><span class="zh">DSD 单比特</span><span class="en">DSD 1-bit</span></td><td>352.8 kHz / 8-bit <span class="zh">报告值（原始 2822.4 kHz 1-bit）</span><span class="en">as reported (raw 2822.4 kHz 1-bit)</span></td><td>3 片 / 85 s / 1.95 MB</td><td>1.59 s</td></tr>
+        <tr><td><code>.dsf</code></td><td><span class="zh">DSD 单比特</span><span class="en">DSD 1-bit</span></td><td>2822.4 kHz / 1-bit <span class="zh">（解到 88.2 kHz PCM）</span><span class="en">(decoded to 88.2 kHz PCM)</span></td><td>3 片 / 85 s / 1.95 MB</td><td>1.59 s</td></tr>
         <tr><td><code>.flac</code></td><td><span class="zh">无损</span><span class="en">Lossless</span></td><td>44.1 kHz / 16-bit</td><td>3 片 / 75 s / 1.72 MB</td><td>1.04 s</td></tr>
         <tr><td><code>.wav</code></td><td><span class="zh">无损 PCM</span><span class="en">Lossless PCM</span></td><td>44.1 kHz / 16-bit</td><td>3 片 / 75 s / 1.72 MB</td><td>1.14 s</td></tr>
         <tr><td><code>.aiff</code></td><td><span class="zh">无损 PCM</span><span class="en">Lossless PCM</span></td><td>44.1 kHz / 16-bit</td><td>3 片 / 75 s / 1.72 MB</td><td>1.11 s</td></tr>
@@ -224,8 +224,8 @@
       </li>
     </ol>
     <p class="muted" style="font-size:13.5px">
-      <span class="zh">为什么不用 ffmpeg 现成的 DSD 解码：它的 <code>dsf</code> demuxer 输出的是未经低通的比特流（探测会报 352.8 kHz / 8-bit），直接当 PCM 用是满幅方波。这一点在 <code>REPORT.md</code> 的 2.1 节有完整记录。</span>
-      <span class="en">Why not ffmpeg's built-in DSD path: its <code>dsf</code> demuxer emits an unfiltered bitstream (probe reports 352.8 kHz / 8-bit); treating that as PCM gives a full-scale square wave. Documented in <code>REPORT.md</code> §2.1.</span>
+      <span class="zh">为什么不用 ffmpeg 现成的 DSD 解码：它的 <code>dsf</code> demuxer 输出的是未经低通的比特流（探测会报 352.8 kHz / 8-bit），直接当 PCM 用是满幅方波，所以 DSF 走内置解码器。</span>
+      <span class="en">Why not ffmpeg's built-in DSD path: its <code>dsf</code> demuxer emits an unfiltered bitstream (probe reports 352.8 kHz / 8-bit); treating that as PCM gives a full-scale square wave, so DSF goes through the built-in decoder.</span>
     </p>
 
     <h3 style="margin-top:30px"><span class="zh">几个边界情况</span><span class="en">Edge cases</span></h3>
@@ -249,7 +249,7 @@
         </tr>
         <tr>
           <td><span class="zh">DFF（DSDIFF）</span><span class="en">DFF (DSDIFF)</span></td>
-          <td><span class="zh"><b>暂不支持</b>。ffmpeg 没有 dff demuxer，程序也不会假装能读。请先转成 .dsf（<code>ffmpeg -i in.dff out.dsf</code> 或 sacd_extract 直接输出 dsf）。</span><span class="en"><b>Not supported yet.</b> ffmpeg has no dff demuxer and the app will not pretend otherwise. Convert to .dsf first.</span></td>
+          <td><span class="zh"><b>暂不支持</b>。FFmpeg 没有 dff demuxer，请先转成 .dsf（<code>ffmpeg -i in.dff out.dsf</code> 或 sacd_extract 直接输出 dsf）。</span><span class="en"><b>Not supported yet.</b> FFmpeg has no dff demuxer — convert to .dsf first (<code>ffmpeg -i in.dff out.dsf</code> or sacd_extract).</span></td>
         </tr>
         <tr>
           <td><span class="zh">文件在 U 盘 / 网络盘</span><span class="en">On a USB or network drive</span></td>
@@ -270,8 +270,8 @@
           <td><span class="zh">装好后重开程序；或把 <code>ffmpeg.exe</code> 放到 <code>LyricAlign.exe</code> 旁边。</span><span class="en">Install and restart the app, or put <code>ffmpeg.exe</code> beside <code>LyricAlign.exe</code>.</span></td>
         </tr>
         <tr>
-          <td><span class="zh">点开始后转圈没反应</span><span class="en">Spinner, no request</span></td>
-          <td><span class="zh">看底部日志有没有红色报错；费用确认框可能被主窗口挡住，点一下主窗口再找它。</span><span class="en">Check the log at the bottom. The cost dialog may be hidden behind the main window.</span></td>
+          <td><span class="zh">点了按钮没反应</span><span class="en">Button does nothing</span></td>
+          <td><span class="zh">看底部日志有没有红色报错；费用确认框可能被主窗口挡住，点一下主窗口再找它。云端调用失败可查 <code>logs\api_calls.log</code>。</span><span class="en">Check the log at the bottom. The cost dialog may be hidden behind the main window. Failed cloud calls are recorded in <code>logs\api_calls.log</code>.</span></td>
         </tr>
         <tr>
           <td><span class="zh">401 / 403</span><span class="en">401 / 403</span></td>
@@ -279,15 +279,15 @@
         </tr>
         <tr>
           <td><span class="zh">404</span><span class="en">404</span></td>
-          <td><span class="zh">Base URL 多半少了 <code>/v1</code>，或模型名不存在。</span><span class="en">Base URL probably lacks <code>/v1</code>, or the model name is wrong.</span></td>
+          <td><span class="zh">API 地址多半少了 <code>/v1</code>，或模型名不存在。</span><span class="en">The API URL probably lacks <code>/v1</code>, or the model name is wrong.</span></td>
         </tr>
         <tr>
           <td><span class="zh">429</span><span class="en">429</span></td>
-          <td><span class="zh">限流或余额不足。把并发降到 1~2，或隔几分钟再试。</span><span class="en">Rate limit or no balance. Drop concurrency to 1–2, or wait a few minutes.</span></td>
+          <td><span class="zh">限流或余额不足。把并发降到 1–2，或隔几分钟再试。</span><span class="en">Rate limit or no balance. Drop concurrency to 1–2, or wait a few minutes.</span></td>
         </tr>
         <tr>
-          <td><span class="zh">400 且提到音频字段</span><span class="en">400 mentioning audio</span></td>
-          <td><span class="zh">该端点不认当前的音频参数格式，在设置里换「音频字段」逐个试。</span><span class="en">The endpoint rejects this audio field format. Try the other options under “Audio field”.</span></td>
+          <td><span class="zh">400 且提到音频</span><span class="en">400 mentioning audio</span></td>
+          <td><span class="zh">该端点不接受音频输入，或所选模型不支持音频。换一个能听音频的模型再试。</span><span class="en">The endpoint rejects audio input, or the chosen model cannot take audio. Try an audio-capable model.</span></td>
         </tr>
         <tr>
           <td><span class="zh">歌词整体偏几秒</span><span class="en">Everything off by seconds</span></td>
@@ -296,8 +296,8 @@
       </tbody>
     </table>
     <p class="meta">
-      <span class="zh">完整日志在程序目录的 <code>logs\</code>；出错时还会单独生成 <code>logs\error_时间.log</code>，带完整堆栈。</span>
-      <span class="en">Full logs live in <code>logs\</code>; failures also produce <code>logs\error_&lt;time&gt;.log</code> with a full traceback.</span>
+      <span class="zh">每次云端调用（CALL / OK / FAIL / CACHE）记在 <code>logs\api_calls.log</code>，界面日志在 <code>logs\app.log</code>；出错时还会生成 <code>logs\error_时间.log</code>，带完整堆栈。</span>
+      <span class="en">Every cloud call (CALL / OK / FAIL / CACHE) goes to <code>logs\api_calls.log</code>, UI messages to <code>logs\app.log</code>; failures also produce <code>logs\error_&lt;time&gt;.log</code> with a full traceback.</span>
     </p>
 
   </div>
@@ -317,6 +317,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 </body>
 </html>

@@ -7,8 +7,9 @@
   "use strict";
 
   var KEY = "la-lang";
-  var ZH_TITLE = "LyricAlign · Live 演唱会歌词精准对齐";
-  var EN_TITLE = "LyricAlign · Live concert lyrics, re-timed";
+  var titleEl = document.querySelector("title");
+  var zhTitle = titleEl ? titleEl.textContent.trim() : "";
+  var enTitle = titleEl ? (titleEl.getAttribute("data-en") || "") : "";
 
   function detect() {
     var q = new URLSearchParams(location.search).get("lang");
@@ -25,7 +26,7 @@
     var root = document.documentElement;
     root.dataset.lang = lang;
     root.lang = lang === "en" ? "en" : "zh-CN";
-    document.title = lang === "en" ? EN_TITLE : ZH_TITLE;
+    if (titleEl) document.title = lang === "en" && enTitle ? enTitle : zhTitle;
 
     var btn = document.getElementById("langBtn");
     if (btn) {
@@ -99,8 +100,8 @@
         "<td>" + fmtSize(it.size) + "</td>" +
         '<td><a href="' + (pending ? "#" : dlUrl(base, name)) + '"' +
         (pending ? ' aria-disabled="true" class="is-pending"' : ' download') + '>' +
-        '<span class="zh">' + (pending ? "待配置" : "下载") + '</span>' +
-        '<span class="en">' + (pending ? "Pending" : "Download") + '</span></a></td>' +
+        '<span class="zh">' + (pending ? "暂不可下载" : "下载") + '</span>' +
+        '<span class="en">' + (pending ? "Unavailable" : "Download") + '</span></a></td>' +
         "<td class=\"muted\" style=\"font-family:var(--mono);font-size:12px\">" +
         (it.sha256 || "").slice(0, 16) + "…</td></tr>";
     });
