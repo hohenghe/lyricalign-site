@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.7，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化、批量处理与 API 调用日志。">
+<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.8，包括原生 DSD 解码、歌词下载与校对升级、时间轴校准、应用内反馈、设置简化与 API 调用日志。">
 <title data-en="Changelog | LyricAlign">更新日志 | LyricAlign 歌词对齐工具</title>
 <link rel="canonical" href="__ORIGIN__/changelog.html">
 <meta name="robots" content="index,follow">
@@ -12,13 +12,13 @@
 <meta property="og:site_name" content="LyricAlign">
 <meta property="og:url" content="__ORIGIN__/changelog.html">
 <meta property="og:title" content="更新日志 | LyricAlign 歌词对齐工具">
-<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.7，包括原生 DSD 解码、时间轴吸附修正、应用内反馈、设置简化、批量处理与 API 调用日志。">
+<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.8，包括原生 DSD 解码、歌词下载与校对升级、时间轴校准、应用内反馈、设置简化与 API 调用日志。">
 <meta property="og:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="/assets/theme.js?v=2"></script>
-<link rel="stylesheet" href="assets/style.css?v=16">
+<link rel="stylesheet" href="assets/style.css?v=17">
 <script src="/assets/clarity.js?v=1" defer></script>
 </head>
 <body>
@@ -54,8 +54,8 @@
   <div class="wrap">
     <h1 style="font-size:34px"><span class="zh">更新日志</span><span class="en">Changelog</span></h1>
     <p class="lede">
-      <span class="zh">从 0.1 到 0.2.7 的全部版本改动。</span>
-      <span class="en">Every release from 0.1 to 0.2.7.</span>
+      <span class="zh">从 0.1 到 0.2.8 的全部版本改动。</span>
+      <span class="en">Every release from 0.1 to 0.2.8.</span>
     </p>
   </div>
 </section>
@@ -64,7 +64,23 @@
   <div class="wrap" style="max-width:820px">
 
     <div class="log-item">
-      <span class="v">v0.2.7</span><span class="new">最新</span><span class="d">2026-12-13</span>
+      <span class="v">v0.2.8</span><span class="new">最新</span><span class="d">2026-12-20</span>
+      <ul>
+        <li><span class="zh"><strong>歌词下载更稳</strong>：目录名不再被误当歌手，过滤 <code>[Verse]</code> / <code>[Bridge]</code> 等段落标记；每个来源按候选得分依次尝试，失败会换下一个候选或来源，04/07 这类歌也能稳定取到歌词。</span>
+          <span class="en"><strong>More reliable lyric fetching</strong>: folder names are no longer mistaken for artists, section tags like <code>[Verse]</code> / <code>[Bridge]</code> are stripped, and each source tries candidates in score order, falling back to the next candidate or source when needed.</span></li>
+        <li><span class="zh"><strong>校对升级</strong>：多个切片的 <code>rewrite</code> 投票不再被一个 <code>keep</code> 压掉，高置信 <code>sung_lines</code> 也能修正；新增保守 / 标准 / 激进灵敏度与「保留未匹配行 / 译文」开关；增加口语写法、称呼 / 代词互换、和声追加、截断删词、重复副歌与多 token 改写的误改防护；对仍有可疑行（重复词、拼写异常、漏词）的歌做一次定向复听，每首最多 2 片 / 12 行。</span>
+          <span class="en"><strong>Proofreading upgraded</strong>: multi-slice <code>rewrite</code> votes can no longer be outvoted by a single <code>keep</code>, and high-confidence <code>sung_lines</code> can fix a line. Added conservative / standard / aggressive sensitivity and keep-unmatched / keep-translation switches, plus guards against style variants, address/pronoun swaps, adlib appends, truncating deletions, repeated choruses and multi-token rewrites. Songs with remaining suspicious lines get a targeted re-listen (up to 2 slices / 12 lines per song).</span></li>
+        <li><span class="zh"><strong>对轴校准</strong>：参考窗口收窄到切片 ±1.5s，译文行在 VAD 吸附后重新与主体行同步；新增逐首自适应起点偏移，并把参考时间作为弱先验融合（偏差过大或参考时间异常时不采用）；未匹配 / 未唱行默认保留并标 <code>unverified</code>。</span>
+          <span class="en"><strong>Alignment calibrated</strong>: the reference window is narrowed to ±1.5s around each slice, translations are re-synced with their primary line after VAD snapping, and a per-song adaptive start bias blends reference timing as a weak prior (ignored when the gap is too large or the reference time looks anomalous). Unmatched / skipped lines are kept as <code>unverified</code> by default.</span></li>
+        <li><span class="zh"><strong>坏响应与费用</strong>：模型返回坏 JSON 不再让整首崩溃，坏响应不写缓存并自动重试一次（日志记 <code>MALFORMED</code>）；费用按音频 / 文本 token 拆分计价，全缓存命中不再重复计费，报告区分 cached / new 调用。</span>
+          <span class="en"><strong>Malformed responses &amp; cost</strong>: invalid JSON no longer crashes a song — bad responses are not cached and retry once (logged as <code>MALFORMED</code>). Cost accounting splits audio/text tokens, all-cache runs are not charged twice, and reports separate cached/new calls.</span></li>
+        <li><span class="zh">使用 Michael Jackson《Thriller》现场录音加噪复测：主体 WER 31.77%，噪声残留 11/55（20.0%），无噪声误改 0 行。</span>
+          <span class="en">Re-tested on a noisy Michael Jackson <em>Thriller</em> live set: word error rate 31.77%, noise residual 11/55 (20.0%), and 0 harmful clean-round edits.</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.7</span><span class="d">2026-12-13</span>
       <ul>
         <li><span class="zh"><strong>自动挑模型不再选转写模型</strong>：<code>qwen-audio-*-asr-*</code>、<code>filetrans</code>、<code>whisper</code>、<code>tts</code> 这类名字带 audio 但不能按提示词听音频对话的模型会被排除；如果设置里已经存着这类模型，会明确提示换掉。</span>
           <span class="en"><strong>Transcription models are no longer auto-picked</strong>: names such as <code>qwen-audio-*-asr-*</code>, <code>filetrans</code>, <code>whisper</code> and <code>tts</code> are excluded even though they contain "audio". If one is already saved, Settings now warns you to replace it.</span></li>
@@ -214,6 +230,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=14"></script>
+<script src="assets/app.js?v=15"></script>
 </body>
 </html>

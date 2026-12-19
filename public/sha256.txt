@@ -1,3 +1,4 @@
+b2700e1ea12b2f05b1e554f102144f7fab37f26ccfed0603c51b9fee585122b4  LyricAlign-Setup-0.2.8.exe
 25a828e9bb5730a543b982c4481cb4b2d12a47f48894236a57220be8f4b9712c  LyricAlign-Setup-0.2.7.exe
 5ae25962dbdd5e5e88b825dd94a3bb19a20f03cb6dd66943406a33d5360c793b  LyricAlign-Setup-0.2.6.exe
 9f52eb8b6feea6f0dd903fda8c7f62cad4a19139f30ffe82903d12ebfc6a1f39  LyricAlign-Setup-0.2.5.exe

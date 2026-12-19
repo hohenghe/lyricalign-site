@@ -1,12 +1,22 @@
 {
   "dl_base": "dl",
-  "version": "v0.2.7",
-  "file": "LyricAlign-Setup-0.2.7.exe",
-  "size": 28936700,
-  "date": "2026-12-13",
-  "sha256": "25a828e9bb5730a543b982c4481cb4b2d12a47f48894236a57220be8f4b9712c",
+  "version": "v0.2.8",
+  "file": "LyricAlign-Setup-0.2.8.exe",
+  "size": 28978915,
+  "date": "2026-12-20",
+  "sha256": "b2700e1ea12b2f05b1e554f102144f7fab37f26ccfed0603c51b9fee585122b4",
   "platform": "windows-x64",
   "all": [
+    {
+      "version": "v0.2.8",
+      "date": "2026-12-20",
+      "file": "LyricAlign-Setup-0.2.8.exe",
+      "size": 28978915,
+      "sha256": "b2700e1ea12b2f05b1e554f102144f7fab37f26ccfed0603c51b9fee585122b4",
+      "platform": "windows-x64",
+      "notes_zh": "歌词下载更稳：目录名不再被误当歌手，过滤 [Verse]/[Bridge] 等段落标记，每源按候选得分依次尝试并在失败时换源。校对升级：多切片 rewrite 投票优先于 keep，高置信 sung_lines 可修正；新增 conservative/standard/aggressive 灵敏度与保留未匹配行/译文开关；增加误改防护（口语/缩写、称呼/代词互换、和声追加、截断、重复副歌、多 token 改写）；新增可疑行定向复听（每首最多 2 片 / 12 行，只接受等长或补全修正）。对轴：参考窗口收窄到切片 ±1.5s，译文与主体始终同时间戳，新增逐首自适应起点偏移与参考时间弱先验融合，异常参考时间不再作为回退锚点。修复模型返回坏 JSON 导致整首崩溃：坏响应不写缓存并自动重试一次，日志记 MALFORMED；费用按音频/文本 token 拆分、全缓存不重复计费。Thriller 加噪复测主体 WER 31.77%、噪声残留 11/55（20.0%）、无噪声误改 0 行。",
+      "notes_en": "More reliable lyric fetching: folder names are no longer mistaken for artists, [Verse]/[Bridge] section tags are stripped, and each source retries candidates in score order and falls back to the next source. Proofreading upgrades: multi-slice rewrite votes beat keep, high-confidence sung_lines can fix lines, new conservative/standard/aggressive sensitivity and keep-unmatched/translation switches, plus guards against false edits (style/apostrophe variants, address/pronoun swaps, adlib appends, truncation, repeated choruses, multi-token rewrites) and a targeted re-listen pass (at most 2 slices / 12 lines per song, accepting only same-length or completion fixes). Alignment narrows the reference window to ±1.5s around each slice, keeps translations synced with their primary line, adds a per-song adaptive start bias, blends reference timing as a weak prior, and stops trusting anomalous reference times for fallback. Fixed malformed JSON responses crashing a song: bad responses are not cached and retry once, logged as MALFORMED; cost accounting separates audio/text tokens and all-cache runs are free. Thriller noisy rerun: WER 31.77%, noise residual 11/55 (20.0%), 0 harmful clean edits."
+    },
     {
       "version": "v0.2.7",
       "date": "2026-12-13",
@@ -54,7 +64,9 @@
       "size": 28735571,
       "sha256": "19027487c8db49d442603da1d0b9dc395e04b71231ee650b48d1f698c62fb363",
       "platform": "windows-x64",
-      "notes": "应用内反馈（工单号当场生成）、修复窗口白边与拖动/最大化"
+      "notes": "应用内反馈（工单号当场生成）、修复窗口白边与拖动/最大化",
+      "notes_zh": "应用内反馈（工单号当场生成）、修复窗口白边与拖动/最大化",
+      "notes_en": "In-app feedback with instant ticket ID; fixed window border, dragging and maximize/restore."
     },
     {
       "version": "v0.2.2",

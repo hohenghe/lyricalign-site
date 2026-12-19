@@ -66,16 +66,46 @@
     return String(base).replace(/\/+$/, "") + "/" + name;
   }
 
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function notesHtml(notesZh, notesEn) {
+    var zh = notesZh || notesEn || "";
+    var en = notesEn || notesZh || "";
+    return '<span class="zh block">' + esc(zh) + '</span>' +
+           '<span class="en block">' + esc(en) + '</span>';
+  }
+
   function render(v) {
     var base = v.dl_base || "dl";
     var pending = /REPLACE/i.test(base);
 
     if (latestName) latestName.textContent = v.file;
+    ["winName", "winName2"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && v.file) el.textContent = v.file;
+    });
     if (latestSize) {
       latestSize.innerHTML =
         '<span class="zh">' + fmtSize(v.size) + " · " + v.date + "</span>" +
         '<span class="en">' + fmtSize(v.size) + " · " + v.date + "</span>";
     }
+    ["winSize", "winSize2"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = fmtSize(v.size);
+    });
+    var latest = (v.all && v.all[0]) || v;
+    var latestNotes = latest.notes_zh || latest.notes || v.notes_zh || v.notes || "";
+    var latestNotesEn = latest.notes_en || latest.notes_zh || latest.notes ||
+                        v.notes_en || v.notes_zh || v.notes || latestNotes;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-latest-notes]"), function (el) {
+      el.innerHTML =
+        '<span class="ver-tip-file">' + esc(v.file || "") + '</span>' +
+        notesHtml(latestNotes, latestNotesEn);
+    });
     if (latestBtn) {
       if (pending) {
         latestBtn.removeAttribute("href");
@@ -94,16 +124,22 @@
     var html = "";
     (v.all || [v]).forEach(function (it) {
       var name = it.file || ("LyricAlign-Setup-" + String(it.version).replace(/^v/, "") + ".exe");
+      var nzh = it.notes_zh || it.notes || "";
+      var nen = it.notes_en || it.notes_zh || it.notes || "";
       html +=
-        "<tr><td><code>" + it.version + "</code></td>" +
-        "<td>" + it.date + "</td>" +
+        '<tr><td><span class="ver-tip" tabindex="0"><code>' + esc(it.version) + '</code>' +
+        '<span class="ver-name">' + esc(name) + '</span>' +
+        '<span class="ver-tip-panel">' +
+        '<span class="ver-tip-file">' + esc(name) + '</span>' +
+        notesHtml(nzh, nen) + '</span></span></td>' +
+        "<td>" + esc(it.date) + "</td>" +
         "<td>" + fmtSize(it.size) + "</td>" +
         '<td><a href="' + (pending ? "#" : dlUrl(base, name)) + '"' +
         (pending ? ' aria-disabled="true" class="is-pending"' : ' download') + '>' +
         '<span class="zh">' + (pending ? "暂不可下载" : "下载") + '</span>' +
         '<span class="en">' + (pending ? "Unavailable" : "Download") + '</span></a></td>' +
         "<td class=\"muted\" style=\"font-family:var(--mono);font-size:12px\">" +
-        (it.sha256 || "").slice(0, 16) + "…</td></tr>";
+        esc((it.sha256 || "").slice(0, 16)) + "…</td></tr>";
     });
     list.innerHTML = html;
   }

@@ -812,6 +812,86 @@ details.hash { margin-top: 14px; font-size: 13px; color: var(--ink-subtle); back
 details.hash summary { cursor: pointer; color: var(--ink-muted); }
 details.hash code { display: block; margin-top: 8px; word-break: break-all; font-size: 12px; }
 
+/* ---------- 版本更新日志悬浮提示 ---------- */
+.ver-tip {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+  outline: none;
+}
+.ver-tip > code,
+.ver-tip > b {
+  border-bottom: 1px dotted var(--ink-subtle);
+  cursor: help;
+}
+.ver-tip:focus-visible > code,
+.ver-tip:focus-visible > b {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.ver-tip-panel {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 8px;
+  width: min(420px, 78vw);
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  white-space: normal;
+  font-weight: 400;
+  z-index: 80;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+.ver-tip:hover .ver-tip-panel,
+.ver-tip:focus .ver-tip-panel,
+.ver-tip:focus-within .ver-tip-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.ver-name {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-subtle);
+  white-space: nowrap;
+}
+.ver-tip > .ver-name {
+  border-bottom: 1px dotted var(--ink-subtle);
+  cursor: help;
+}
+.ver-tip:focus-visible > .ver-name {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.ver-tip-file {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ver-tip-panel { transition: none; }
+}
+
 /* ---------- FAQ ---------- */
 #faq details {
   border-bottom: 1px solid var(--hairline-soft);
