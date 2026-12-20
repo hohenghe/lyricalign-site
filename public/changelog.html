@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.8，包括原生 DSD 解码、歌词下载与校对升级、时间轴校准、应用内反馈、设置简化与 API 调用日志。">
+<meta name="description" content="LyricAlign 的版本改动记录：从 0.1 到 0.3.0，包括原生 DSD 解码、歌词下载与校对升级、时间轴校准、Qt 界面重构与 PyStand 打包、应用内反馈与 API 调用日志。">
 <title data-en="Changelog | LyricAlign">更新日志 | LyricAlign 歌词对齐工具</title>
 <link rel="canonical" href="__ORIGIN__/changelog.html">
 <meta name="robots" content="index,follow">
@@ -12,13 +12,13 @@
 <meta property="og:site_name" content="LyricAlign">
 <meta property="og:url" content="__ORIGIN__/changelog.html">
 <meta property="og:title" content="更新日志 | LyricAlign 歌词对齐工具">
-<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.2.8，包括原生 DSD 解码、歌词下载与校对升级、时间轴校准、应用内反馈、设置简化与 API 调用日志。">
+<meta property="og:description" content="LyricAlign 的版本改动记录：从 0.1 到 0.3.0，包括原生 DSD 解码、歌词下载与校对升级、时间轴校准、Qt 界面重构与 PyStand 打包、应用内反馈与 API 调用日志。">
 <meta property="og:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:image" content="__ORIGIN__/files/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="/assets/theme.js?v=2"></script>
-<link rel="stylesheet" href="assets/style.css?v=17">
+<link rel="stylesheet" href="assets/style.css?v=18">
 <script src="/assets/clarity.js?v=1" defer></script>
 </head>
 <body>
@@ -54,8 +54,8 @@
   <div class="wrap">
     <h1 style="font-size:34px"><span class="zh">更新日志</span><span class="en">Changelog</span></h1>
     <p class="lede">
-      <span class="zh">从 0.1 到 0.2.8 的全部版本改动。</span>
-      <span class="en">Every release from 0.1 to 0.2.8.</span>
+      <span class="zh">从 0.1 到 0.3.0 的全部版本改动。</span>
+      <span class="en">Every release from 0.1 to 0.3.0.</span>
     </p>
   </div>
 </section>
@@ -64,7 +64,19 @@
   <div class="wrap" style="max-width:820px">
 
     <div class="log-item">
-      <span class="v">v0.2.8</span><span class="new">最新</span><span class="d">2026-12-20</span>
+      <span class="v">v0.3.0</span><span class="new">最新</span><span class="d">2026-12-20</span>
+      <ul>
+        <li><span class="zh"><strong>原生 Qt 界面</strong>：前端从 pywebview / WebView2 换成 PySide6 Qt Widgets，不再依赖 WebView2；队列、拖放、全队列、波形缩放平移、歌词表双击改时间、整体偏移、日志折叠、设置与反馈全部保留。界面逻辑抽到共享 <code>Session</code> 控制器，旧的 <code>--web</code> / <code>--classic</code> 仅在开发环境保留。</span>
+          <span class="en"><strong>Native Qt interface</strong>: the frontend moves from pywebview / WebView2 to PySide6 Qt Widgets with no WebView2 dependency. Queue, drag-and-drop, whole-queue mode, zoomable/pannable waveform, double-click timing edits, global offset, collapsible log, settings and feedback are all kept. Shared UI logic now lives in a <code>Session</code> controller; <code>--web</code> / <code>--classic</code> remain dev-only fallbacks.</span></li>
+        <li><span class="zh"><strong>打包链更换</strong>：移除 PyInstaller，改用 PyStand 1.1.5 + 官方 Python 3.12.10 embeddable + PySide6-Essentials 6.9.3 手动组装；裁剪掉未用的 Qt 模块与测试文件后，安装包 32.8 MB，安装后约 124 MB。暖构建约 21–31 秒（旧链路约 51 秒），启动到首窗口约 0.55–0.63 秒（0.2.8 约 1.28 秒）。</span>
+          <span class="en"><strong>New packaging chain</strong>: PyInstaller is removed in favour of PyStand 1.1.5 + the official Python 3.12.10 embeddable package + PySide6-Essentials 6.9.3 assembled by hand. After pruning unused Qt modules and tests: 32.8 MB installer, ~124 MB installed. Warm build takes ~21–31s (~51s before), and launch-to-first-window is ~0.55–0.63s (~1.28s in 0.2.8).</span></li>
+        <li><span class="zh"><strong>安装与兼容</strong>：Inno Setup 安装器 0.3.0；覆盖升级保留 <code>config.json</code> 等用户数据，卸载清理缓存 / 日志 / 输出但保留配置；<code>--selftest</code> 改为检查 Qt 界面，新增 21 项 Qt 离线回归（Session、主窗口、设置与反馈对话框）。功能与 0.2.8 对齐：歌词下载、校对投票、定向复听、误改防护、对轴校准、费用与日志全部保留。</span>
+          <span class="en"><strong>Installer &amp; compatibility</strong>: Inno Setup installer 0.3.0 preserves <code>config.json</code> and other user data on upgrades and removes cache / logs / output on uninstall while keeping config. <code>--selftest</code> now checks the Qt UI, and a new 21-check offline Qt suite covers the Session, main window and settings/feedback dialogs. Feature parity with 0.2.8: lyric fetching, proofreading votes, targeted re-listen, false-edit guards, alignment calibration, cost tracking and logs are all retained.</span></li>
+      </ul>
+    </div>
+
+    <div class="log-item">
+      <span class="v">v0.2.8</span><span class="d">2026-12-20</span>
       <ul>
         <li><span class="zh"><strong>歌词下载更稳</strong>：目录名不再被误当歌手，过滤 <code>[Verse]</code> / <code>[Bridge]</code> 等段落标记；每个来源按候选得分依次尝试，失败会换下一个候选或来源，04/07 这类歌也能稳定取到歌词。</span>
           <span class="en"><strong>More reliable lyric fetching</strong>: folder names are no longer mistaken for artists, section tags like <code>[Verse]</code> / <code>[Bridge]</code> are stripped, and each source tries candidates in score order, falling back to the next candidate or source when needed.</span></li>
@@ -230,6 +242,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=15"></script>
+<script src="assets/app.js?v=16"></script>
 </body>
 </html>

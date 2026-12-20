@@ -1,12 +1,22 @@
 {
   "dl_base": "dl",
-  "version": "v0.2.8",
-  "file": "LyricAlign-Setup-0.2.8.exe",
-  "size": 28978915,
+  "version": "v0.3.0",
+  "file": "LyricAlign-Setup-0.3.0.exe",
+  "size": 34345531,
   "date": "2026-12-20",
-  "sha256": "b2700e1ea12b2f05b1e554f102144f7fab37f26ccfed0603c51b9fee585122b4",
+  "sha256": "f3081cdd998f04fadf9768ceef0edc0ad424b9b2d256dea8730077fdc45016e8",
   "platform": "windows-x64",
   "all": [
+    {
+      "version": "v0.3.0",
+      "date": "2026-12-20",
+      "file": "LyricAlign-Setup-0.3.0.exe",
+      "size": 34345531,
+      "sha256": "f3081cdd998f04fadf9768ceef0edc0ad424b9b2d256dea8730077fdc45016e8",
+      "platform": "windows-x64",
+      "notes_zh": "界面重构为原生 Qt Widgets（PySide6 6.9.3），不再依赖 WebView2；队列、拖放、全队列、波形缩放/平移、歌词表双击改时间、整体偏移、设置与反馈全部保留，界面逻辑抽到共享 Session 控制器。打包移除 PyInstaller，改用 PyStand 1.1.5 + 官方 Python 3.12.10 embeddable 手动组装：安装包 32.8 MB，安装后约 124 MB，暖构建 21–31 秒，启动到首窗口约 0.55–0.63 秒（0.2.8 约 1.28 秒）。安装器 0.3.0 覆盖升级保留 config.json 等用户数据，卸载清理缓存/日志。功能与 0.2.8 对齐。",
+      "notes_en": "Rebuilt the interface in native Qt Widgets (PySide6 6.9.3) with no WebView2 dependency: queue, drag-and-drop, whole-queue mode, zoomable/pannable waveform, double-click timing edits, global offset, settings and feedback are all kept, with shared logic moved into a Session controller. PyInstaller is replaced by PyStand 1.1.5 plus the official Python 3.12.10 embeddable package assembled by hand: 32.8 MB installer, ~124 MB installed, 21–31s warm build, and ~0.55–0.63s from launch to first window (~1.28s in 0.2.8). The 0.3.0 installer keeps config.json and other user data on upgrade and cleans cache/logs on uninstall. Feature parity with 0.2.8."
+    },
     {
       "version": "v0.2.8",
       "date": "2026-12-20",
