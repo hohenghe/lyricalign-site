@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="/assets/theme.js?v=2"></script>
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 <script src="/assets/clarity.js?v=1" defer></script>
 </head>
 <body>
@@ -66,12 +66,12 @@
     <div class="log-item">
       <span class="v">v0.3.0</span><span class="new">最新</span><span class="d">2026-12-20</span>
       <ul>
-        <li><span class="zh"><strong>原生 Qt 界面</strong>：前端从 pywebview / WebView2 换成 PySide6 Qt Widgets，不再依赖 WebView2；队列、拖放、全队列、波形缩放平移、歌词表双击改时间、整体偏移、日志折叠、设置与反馈全部保留。界面逻辑抽到共享 <code>Session</code> 控制器，旧的 <code>--web</code> / <code>--classic</code> 仅在开发环境保留。</span>
-          <span class="en"><strong>Native Qt interface</strong>: the frontend moves from pywebview / WebView2 to PySide6 Qt Widgets with no WebView2 dependency. Queue, drag-and-drop, whole-queue mode, zoomable/pannable waveform, double-click timing edits, global offset, collapsible log, settings and feedback are all kept. Shared UI logic now lives in a <code>Session</code> controller; <code>--web</code> / <code>--classic</code> remain dev-only fallbacks.</span></li>
-        <li><span class="zh"><strong>打包链更换</strong>：移除 PyInstaller，改用 PyStand 1.1.5 + 官方 Python 3.12.10 embeddable + PySide6-Essentials 6.9.3 手动组装；裁剪掉未用的 Qt 模块与测试文件后，安装包 32.8 MB，安装后约 124 MB。暖构建约 21–31 秒（旧链路约 51 秒），启动到首窗口约 0.55–0.63 秒（0.2.8 约 1.28 秒）。</span>
-          <span class="en"><strong>New packaging chain</strong>: PyInstaller is removed in favour of PyStand 1.1.5 + the official Python 3.12.10 embeddable package + PySide6-Essentials 6.9.3 assembled by hand. After pruning unused Qt modules and tests: 32.8 MB installer, ~124 MB installed. Warm build takes ~21–31s (~51s before), and launch-to-first-window is ~0.55–0.63s (~1.28s in 0.2.8).</span></li>
-        <li><span class="zh"><strong>安装与兼容</strong>：Inno Setup 安装器 0.3.0；覆盖升级保留 <code>config.json</code> 等用户数据，卸载清理缓存 / 日志 / 输出但保留配置；<code>--selftest</code> 改为检查 Qt 界面，新增 21 项 Qt 离线回归（Session、主窗口、设置与反馈对话框）。功能与 0.2.8 对齐：歌词下载、校对投票、定向复听、误改防护、对轴校准、费用与日志全部保留。</span>
-          <span class="en"><strong>Installer &amp; compatibility</strong>: Inno Setup installer 0.3.0 preserves <code>config.json</code> and other user data on upgrades and removes cache / logs / output on uninstall while keeping config. <code>--selftest</code> now checks the Qt UI, and a new 21-check offline Qt suite covers the Session, main window and settings/feedback dialogs. Feature parity with 0.2.8: lyric fetching, proofreading votes, targeted re-listen, false-edit guards, alignment calibration, cost tracking and logs are all retained.</span></li>
+        <li><span class="zh"><strong>原生 Qt 界面</strong>：前端从 pywebview / WebView2 换成 PySide6 Qt Widgets，不再依赖 WebView2；支持亮/暗主题切换（标题栏 ☾/☀）、打开输出目录按钮和崩溃日志落盘（<code>logs/error_*.log</code>）；队列、拖放、全队列、波形缩放平移、歌词表双击改时间、整体偏移、日志折叠、设置与反馈全部保留。界面逻辑抽到共享 <code>Session</code> 控制器，旧的 <code>--web</code> / <code>--classic</code> 仅在开发环境保留。</span>
+          <span class="en"><strong>Native Qt interface</strong>: the frontend moves from pywebview / WebView2 to PySide6 Qt Widgets with no WebView2 dependency, adding light/dark theme switching (☾/☀ in the title bar), an open-output-folder button and crash logs written to <code>logs/error_*.log</code>. Queue, drag-and-drop, whole-queue mode, zoomable/pannable waveform, double-click timing edits, global offset, collapsible log, settings and feedback are all kept. Shared UI logic now lives in a <code>Session</code> controller; <code>--web</code> / <code>--classic</code> remain dev-only fallbacks.</span></li>
+        <li><span class="zh"><strong>打包链更换</strong>：移除 PyInstaller，改用 PyStand 1.1.5 + 官方 Python 3.12.10 embeddable + PySide6-Essentials 6.9.3 手动组装，并写入 exe 图标与 0.3.0 版本资源；裁剪掉未用的 Qt 模块与测试文件后，安装包 32.8 MB，安装后约 124 MB，另生成约 50.6 MB 便携 zip。暖构建约 37 秒（含 zip，旧链路约 51 秒），启动到首窗口约 0.95–1.0 秒（0.2.8 约 1.28 秒）。</span>
+          <span class="en"><strong>New packaging chain</strong>: PyInstaller is removed in favour of PyStand 1.1.5 + the official Python 3.12.10 embeddable package + PySide6-Essentials 6.9.3 assembled by hand, with the exe icon and 0.3.0 version resource embedded. After pruning unused Qt modules and tests: 32.8 MB installer, ~124 MB installed, plus a ~50.6 MB portable zip. Warm build takes ~37s including zip (~51s before), and launch-to-first-window is ~0.95–1.0s (~1.28s in 0.2.8).</span></li>
+        <li><span class="zh"><strong>安装与兼容</strong>：Inno Setup 安装器 0.3.0；覆盖升级会清掉 0.2.8 的旧 PyInstaller 文件并保留 <code>config.json</code> / <code>lyrics_state.json</code> / <code>out</code> / <code>logs</code> 等用户数据，卸载清理缓存 / 日志 / 输出但保留配置；<code>--selftest</code> 改为检查 Qt 界面，Qt 离线回归扩到 25 项（Session、主窗口、主题、输出目录、设置与反馈对话框、崩溃日志）。功能与 0.2.8 对齐：歌词下载、校对投票、定向复听、误改防护、对轴校准、费用与日志全部保留。</span>
+          <span class="en"><strong>Installer &amp; compatibility</strong>: Inno Setup installer 0.3.0 removes old 0.2.8 PyInstaller files on upgrade while preserving <code>config.json</code> / <code>lyrics_state.json</code> / <code>out</code> / <code>logs</code>, and removes cache / logs / output on uninstall while keeping config. <code>--selftest</code> now checks the Qt UI, and the offline Qt suite grew to 25 checks (Session, main window, theme, output folder, settings/feedback dialogs, crash log). Feature parity with 0.2.8: lyric fetching, proofreading votes, targeted re-listen, false-edit guards, alignment calibration, cost tracking and logs are all retained.</span></li>
       </ul>
     </div>
 
@@ -242,6 +242,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=16"></script>
+<script src="assets/app.js?v=17"></script>
 </body>
 </html>
