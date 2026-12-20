@@ -18,7 +18,7 @@
 <meta name="description" content="LyricAlign 使用文档：处理流程、三个按钮各管什么、批量处理、命令行参数、九种音频格式实测数据，以及 DSD 解码原理与常见问题。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="/assets/theme.js?v=2"></script>
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 <script src="/assets/clarity.js?v=1" defer></script>
 </head>
 <body>
@@ -77,8 +77,8 @@
         <tr>
           <td><span class="zh">运行安装包</span><span class="en">Run the installer</span></td>
           <td>
-            <span class="zh">双击 <code>LyricAlign-Setup-0.3.0.exe</code>，选好安装目录，一路下一步。装完在开始菜单有入口，安装时也可以勾选创建桌面图标。0.3.0 起界面为原生 Qt Widgets，不再依赖 WebView2；程序自带 Python 运行时，无需另装 Python。</span>
-            <span class="en">Double-click <code>LyricAlign-Setup-0.3.0.exe</code>, choose a folder, click Next. A Start-menu entry is created; you can also tick a desktop icon during setup. Since 0.3.0 the UI is native Qt Widgets with no WebView2 dependency, and Python is bundled — no separate Python install.</span>
+            <span class="zh">双击 <code>LyricAlign-Setup-3.0.0.exe</code>，选好安装目录，一路下一步。装完在开始菜单有入口，安装时也可以勾选创建桌面图标。3.0.0 起界面为原生 Qt Widgets（不再依赖 WebView2），并支持启动时自动检查更新；程序自带 Python 运行时，无需另装 Python。</span>
+            <span class="en">Double-click <code>LyricAlign-Setup-3.0.0.exe</code>, choose a folder, click Next. A Start-menu entry is created; you can also tick a desktop icon during setup. Since 3.0.0 the UI is native Qt Widgets (no WebView2 dependency) with automatic update checks at launch; Python is bundled — no separate Python install.</span>
           </td>
         </tr>
         <tr>
@@ -86,6 +86,13 @@
           <td>
             <span class="zh">双击 <code>LyricAlign.exe</code>，程序目录会自动生成 <code>config.json</code>、<code>work\</code>、<code>out\</code>、<code>logs\</code>。</span>
             <span class="en">Double-click <code>LyricAlign.exe</code>; it creates <code>config.json</code>, <code>work\</code>, <code>out\</code>, <code>logs\</code> in the app folder.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="zh">自动更新</span><span class="en">Auto update</span></td>
+          <td>
+            <span class="zh">每次启动会联网检查版本；有新版时弹窗展示简短更新目录，由你选择「立即更新」或「暂不更新」，也可以在提示框或设置里关闭检查更新。选择更新后程序在后台下载并校验 SHA-256，退出后静默安装并自动重启，不需要重新打开安装包。</span>
+            <span class="en">At launch the app checks for a newer version; if one exists, a prompt shows a short update list and lets you choose Update now or Later, and checks can be turned off from the prompt or Settings. If you update, the installer is downloaded and SHA-256-verified in the background, then installed silently after exit and the app relaunches — no need to open the installer yourself.</span>
           </td>
         </tr>
       </tbody>
@@ -325,6 +332,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=17"></script>
+<script src="assets/app.js?v=18"></script>
 </body>
 </html>

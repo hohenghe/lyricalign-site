@@ -1,12 +1,46 @@
 {
   "dl_base": "dl",
-  "version": "v0.3.0",
-  "file": "LyricAlign-Setup-0.3.0.exe",
-  "size": 34345012,
+  "version": "v3.0.0",
+  "file": "LyricAlign-Setup-3.0.0.exe",
+  "size": 34349655,
   "date": "2026-12-20",
-  "sha256": "cafdf2814cfd14a50fd4a800fe5b92e458d6846a11ac450bff62b6a8d9d5608e",
+  "sha256": "f525f09c602f45f739e0bbd37cf5e79fdd78b8bc91280efd5c61af8d20965243",
   "platform": "windows-x64",
+  "notes_brief_zh": [
+    "新增启动时自动检查更新",
+    "一键热更新，无需再打开安装包",
+    "更新前由你选择，可关闭检查",
+    "修复了已知问题"
+  ],
+  "notes_brief_en": [
+    "Automatic update check at launch",
+    "One-click hot update without opening the installer",
+    "You choose whether to update; checks can be disabled",
+    "Fixed known issues"
+  ],
   "all": [
+    {
+      "version": "v3.0.0",
+      "date": "2026-12-20",
+      "file": "LyricAlign-Setup-3.0.0.exe",
+      "size": 34349655,
+      "sha256": "f525f09c602f45f739e0bbd37cf5e79fdd78b8bc91280efd5c61af8d20965243",
+      "platform": "windows-x64",
+      "notes_zh": "版本号调整为 3.0.0 正式版（之后按 3.0.x 递增）。新增启动时自动联网检查更新：每次打开若有新版本会提示，由用户选择「立即更新」或「暂不更新」，也可在提示框或设置里关闭检查更新。支持一键热更新：程序在后台下载并校验 SHA-256，退出后静默安装并自动重启，无需重新打开安装包；更新提示展示简短的更新目录（如“修复了已知问题”）。应用内反馈地址改到正式域名。修复了已知问题。",
+      "notes_en": "Versioning moves to 3.0.0 (with 3.0.x as the base for future releases). The app now checks for updates automatically at launch: when a newer build exists, a prompt lets you choose Update now or Later, and update checks can be turned off from the prompt or Settings. One-click hot update downloads and SHA-256-verifies the installer in the background, then installs silently after exit and relaunches — no need to open the installer manually. The prompt shows a short update list (e.g. “Fixed known issues”). In-app feedback now points at the production domain. Fixed known issues.",
+      "notes_brief_zh": [
+        "新增启动时自动检查更新",
+        "一键热更新，无需再打开安装包",
+        "更新前由你选择，可关闭检查",
+        "修复了已知问题"
+      ],
+      "notes_brief_en": [
+        "Automatic update check at launch",
+        "One-click hot update without opening the installer",
+        "You choose whether to update; checks can be disabled",
+        "Fixed known issues"
+      ]
+    },
     {
       "version": "v0.3.0",
       "date": "2026-12-20",
