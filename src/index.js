@@ -37,6 +37,10 @@ import {
 } from "./lib/auth.js";
 
 const ALLOW_DL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(exe|7z|zip|msi|dmg|AppImage)$/;
+// R2 自定义域名会按完整 URL 在 Cloudflare 边缘缓存对象（max-age=14400）。同名安装包
+// 覆盖上传后，HEAD 能拿到新对象，但不带查询串的 GET/Range 仍命中旧缓存。R2 忽略
+// 未知查询参数，这里带一个进程级 revision：新部署/重启后立刻回源到新对象。
+const R2_FETCH_REV = Date.now().toString(36);
 // R2 静态文件：允许子目录、扩展名不限；拒绝空格/引号/查询串，再单独拒 .. 段。
 const ALLOW_FILE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$/;
 const TICKET_RE = /^LA-\d{6}-[A-Z0-9]{4,8}$/;
@@ -206,6 +210,8 @@ async function fromUrl(base, name, request, opts = {}) {
   if (target.origin !== baseUrl.origin || !target.pathname.startsWith(baseUrl.pathname)) {
     return page(400, "文件名不合法。", "Invalid file name.");
   }
+  const upstreamUrl = new URL(target);
+  upstreamUrl.searchParams.set("la-rev", R2_FETCH_REV);
 
   // Range / 条件请求要透传给 R2；否则大文件每次都会整包拉，206/304 也丢了。
   const headers = { "user-agent": "LyricAlign-R2-Proxy" };
@@ -218,7 +224,7 @@ async function fromUrl(base, name, request, opts = {}) {
 
   let upstream;
   try {
-    upstream = await fetch(target, {
+    upstream = await fetch(upstreamUrl, {
       method: request.method === "HEAD" ? "HEAD" : "GET",
       headers,
       cf: { cacheEverything: true, cacheTtl: 31536000 },
